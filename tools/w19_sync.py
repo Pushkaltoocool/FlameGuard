@@ -3,6 +3,9 @@
     python tools/w19_sync.py check   # report every difference between the JSON, the 3D model and the .pkt
     python tools/w19_sync.py pull    # copy device positions moved in the 3D editor back into the JSON
     python tools/w19_sync.py build   # write the .pkt (devices, links, floor-plan maps) and the 3D model from the JSON
+    python tools/w19_sync.py build final        # build one variant only (final, demo-fire, demo-wifi, demo-security, draft, as-is)
+    FG_SKIP_3D=1 python tools/w19_sync.py build final   # same, but never touch index.html / w19-layout.json
+    python tools/w19_sync.py cables  # longest copper run per file (Packet Tracer drops copper links longer than 100 m)
 
 What lives where
   w19-network.json        network devices (name, Packet Tracer model, floor, x/z in metres, status, VLAN), links, VLAN plan
@@ -14,6 +17,7 @@ import copy
 import hashlib
 import io
 import json
+import os
 import random
 import re
 import sys
@@ -42,6 +46,8 @@ FLOORS = (1, 2, 3)
 OUTDOOR_PROTECTED = ('Roof garden',)   # outdoor areas: need >= 1 flame/heat detector and >= 1 siren
 
 rnd = random.Random()
+SKIP_3D = os.environ.get('FG_SKIP_3D', '') not in ('', '0')   # FG_SKIP_3D=1: build never writes index.html
+COPPER_MAX_M = 100                  # Packet Tracer brings a copper link down when its two ends are > 100 m apart
 
 
 # ------------------------------------------------------------------ 3D model (index.html)
@@ -56,6 +62,8 @@ def load_3d():
 
 
 def save_3d(html, layout):
+    if SKIP_3D:
+        raise RuntimeError('FG_SKIP_3D is set: refusing to write index.html')
     m = _block(html, 'layout')
     txt = json.dumps(layout, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')
     html = html[:m.start(2)] + txt + html[m.end(2):]
@@ -349,7 +357,12 @@ def render_floor(building, f, network):
 
 
 BUILDING = 'W19 Endicott'
-FLOOR_X0, FLOOR_DX, FLOOR_Y = 40, 790, 170     # floor containers side by side in the building view
+# Floor containers side by side in the building view (building scale 0.1 m/px). Packet Tracer measures cable length
+# between the containers, so the floors sit close together and the wiring closet sits in the middle: every copper run
+# from the closet to the far corner of 1F or 3F stays under 100 m (with 790 px spacing 3F was 115-147 m away and all
+# of its links - 3F-ACC's APs and the 3F fire devices - came up red).
+FLOOR_X0, FLOOR_DX, FLOOR_Y = 40, 560, 170
+CLOSET_XY = (FLOOR_X0 + FLOOR_DX + 280, FLOOR_Y + 305)   # centre of the three floors' device area
 
 
 def render_building():
@@ -367,9 +380,9 @@ def render_building():
            % ' / '.join('%dF' % f for f in FLOORS), fill='#555555', font=F(20), anchor='lm')
     for f in FLOORS:
         d.text((FLOOR_X0 + FLOOR_DX * (f - 1), 142), '%dF' % f, fill='#222222', font=F(30, True), anchor='lm')
-    for i, line in enumerate(['Main Wiring Closet - NOT surveyed yet.', 'Router, core, WLC, servers and closet switches',
+    for i, line in enumerate(['Main Wiring Closet - NOT surveyed (no access).', 'Router, core, WLC, servers and closet switches',
                               'are assumed to be here (location unknown).']):
-        d.text((920, 812 + 23 * i), line, fill='#555555', font=F(20), anchor='lm')
+        d.text((CLOSET_XY[0] - 200, CLOSET_XY[1] + 330 + 23 * i), line, fill='#555555', font=F(20), anchor='lm')
     buf = io.BytesIO()
     im.save(buf, 'PNG', optimize=True)
     return buf.getvalue(), w
@@ -388,6 +401,9 @@ def layout_building(pt):
         n = pt.node('%dF' % f)[0]
         n.find('X').text = str(FLOOR_X0 + FLOOR_DX * (f - 1))
         n.find('Y').text = str(FLOOR_Y)
+    closet = pt.node('Main Wiring Closet')
+    if closet:
+        closet[0].find('X').text, closet[0].find('Y').text = str(CLOSET_XY[0]), str(CLOSET_XY[1])
 
 
 def ensure_floor(pt, name, like='2F'):
@@ -448,6 +464,8 @@ def variants(net):
 def in_variant(item, vname, v):
     only = item.get('only')
     if only and only != vname and not (isinstance(only, list) and vname in only):
+        return False
+    if item.get('name') in v.get('exclude', []):
         return False
     if v.get('zones') is not None and 'kind' in item:           # a cut-down file: these fire zones + named devices only
         if not (item.get('zone') in v['zones'] or item['name'] in v.get('names', [])):
@@ -565,6 +583,9 @@ def check(verbose=True):
                 if e in seen:
                     add('%s port %s %s used by two links' % ((tag,) + e))
                 seen.add(e)
+        for m, a, b, cable in cable_lengths(pt):
+            if m > COPPER_MAX_M and cable in ('eStraightThrough', 'eCrossOver'):
+                add('%s copper link %s <-> %s is %.0f m long (PT limit %d m: link shows down)' % (tag, a, b, m, COPPER_MAX_M))
     if verbose:
         print('\n'.join(issues) if issues else 'All in sync: JSON, 3D model and Packet Tracer agree.')
         print('\n%d issue(s).' % len(issues))
@@ -708,6 +729,241 @@ def apply_config(dev, cfg, pt=None):
             flag = port.find('PORT_DHCP_ENABLE')
             if flag is not None and port.findtext('TYPE', '').startswith(('eCopperFastEthernet', 'eCopperGigabitEthernet')):
                 flag.text = 'true' if cfg['dhcp'] else 'false'
+    if cfg.get('services'):
+        _services(e, cfg['services'])
+    if cfg.get('http_files'):
+        _http_files(e, cfg['http_files'])
+    if cfg.get('laptop_card'):
+        _laptop_card(e)
+    if cfg.get('wifi'):
+        _wifi_client(e, cfg['wifi'])
+    if cfg.get('ap'):
+        _lap(e, cfg['ap'])
+    if cfg.get('wlc') and pt is not None:
+        _wlc(e, cfg['wlc'], pt)
+
+
+# Packet Tracer wireless security codes (WLC WLAN_CONFIG and host WIRELESS_CLIENT use the same numbers):
+# AUTHEN_TYPE 0 open, 1 WEP, 2 WPA-PSK, 3 WPA, 4 WPA2-PSK, 5 WPA2 (802.1X); ENCRYPT_TYPE 4 = AES. The PSK is kept in WEP_KEY.
+WPA2_PSK, AES = '4', '4'
+
+
+def _services(e, s):
+    """s: {'dhcp': bool, 'dns': bool, 'http': bool, 'https': bool} - switch server services on/off."""
+    if 'dhcp' in s:
+        for srv in e.iter('DHCP_SERVER'):
+            if srv.find('ENABLED') is not None:
+                srv.find('ENABLED').text = '1' if s['dhcp'] else '0'
+    if 'dns' in s and e.find('DNS_SERVER') is not None:
+        e.find('DNS_SERVER/ENABLED').text = '1' if s['dns'] else '0'
+    if 'http' in s and e.find('HTTP_SERVER') is not None:
+        e.find('HTTP_SERVER/ENABLED').text = '1' if s['http'] else '0'
+    if 'https' in s and e.find('HTTPS_SERVER') is not None:
+        _sub(e.find('HTTPS_SERVER'), 'HTTPSENABLED', '1' if s['https'] else '0')
+
+
+def _http_files(e, files):
+    """Replace the server's web root (the 'http:' folder) with {name: text}. Images: text = base64 of the file
+    (Packet Tracer stores pictures in the web root as base64 inside the same CHttpPage element)."""
+    done = False
+    for fm in e.findall('FILE_MANAGER'):
+        for f in fm.iter('FILE'):
+            if f.get('class') == 'CFileSystem' and f.findtext('NAME') == 'http:':
+                fl = f.find('FILES')
+                for x in list(fl):
+                    fl.remove(x)
+                for i, (name, text) in enumerate(files.items(), 1):
+                    x = ET.SubElement(fl, 'FILE', {'class': 'CFile'})
+                    ET.SubElement(x, 'FILE_NUMBER').text = str(i)
+                    ET.SubElement(x, 'NAME').text = name
+                    ET.SubElement(x, 'DATE_TIME').text = '0'
+                    ET.SubElement(x, 'PERMISSION').text = '6'
+                    ET.SubElement(ET.SubElement(x, 'FILE_CONTENT', {'class': 'CHttpPage'}), 'TEXT').text = text
+                _sub(f, 'FILE_COUNTER', str(len(files)))
+                done = True
+    if not done:
+        raise ValueError('no http: folder on ' + e.findtext('NAME'))
+
+
+def _laptop_card(e):
+    """Swap a laptop's 802.11g card (PT-LAPTOP-NM-1W) for a Linksys-WPC300N 802.11n card so it can join the LAP-PT
+    (802.11n) access points. This is exactly what Packet Tracer's own 'Wireless Laptop' template contains."""
+    for m in e.iter('MODULE'):
+        if m.findtext('TYPE') == 'ePtLaptopModule':
+            m.find('MODEL').text = 'Linksys-WPC300N'
+            for p in m.findall('PORT'):
+                if p.findtext('TYPE', '').startswith('eHostWireless'):
+                    p.find('TYPE').text = 'eHostWirelessN'
+
+
+def _wifi_client(e, c):
+    """c: {ssid, psk}: WPA2-PSK/AES profile + DHCP on the wireless card (what the PC Wireless app would save)."""
+    wc = e.find('WIRELESS_CLIENT')
+    com = wc.find('WIRELESS_COMMON')
+    for tag, val in (('SSID', c['ssid']), ('ENCRYPT_TYPE', AES), ('AUTHEN_TYPE', WPA2_PSK)):
+        _sub(com, tag, val)
+    wp = _sub(com, 'WEP_PROCESS')
+    _sub(wp, 'KEY', c['psk'])
+    _sub(wp, 'ENCRYPTION', AES)
+    prof = wc.find('CURRENT_PROFILE/WIRELESS_PROFILE')
+    vals = (('NAME', c['ssid']), ('SSID', c['ssid']), ('AUTHEN_TYPE', WPA2_PSK), ('ENCRYPT_TYPE', AES), ('WEP_KEY', c['psk']),
+            ('DHCP_ENABLED', '1'), ('IP_ADDRESS', ''), ('SUBNET_MASK', ''), ('DEFAULT_GATEWAY', ''), ('DNS', ''))
+    for tag, val in vals:
+        _sub(prof, tag, val)
+    profs = wc.find('PROFILES')                                   # also listed as a saved profile in PC Wireless
+    for p in list(profs):
+        if p.findtext('NAME') == c['ssid']:
+            profs.remove(p)
+    profs.append(copy.deepcopy(prof))
+    for port in e.iter('PORT'):
+        if port.findtext('TYPE', '').startswith('eHostWireless'):
+            _sub(port, 'PORT_DHCP_ENABLE', 'true')
+            _sub(port, 'IP', '')
+            _sub(port, 'SUBNET', '')
+            _sub(port, 'POWER', 'true')
+    _sub(e, 'GATEWAY', '')
+
+
+def _lap(e, c):
+    """Lightweight AP: DHCP on its uplink (option 43 in the VLAN 99 pool points at the WLC), primary controller =
+    the WLC, and no WLANs of its own (the WLC pushes them when the AP joins; the template AP carried a stale WEP 'ssid1')."""
+    cap = e.find('CAPWAP')
+    _sub(cap, 'PRIMARY_AC', c['wlc'])
+    wl = _sub(cap, 'WLANS')
+    for x in list(wl):
+        wl.remove(x)
+    for port in e.iter('PORT'):
+        if port.findtext('TYPE') == 'eCopperGigabitEthernet':
+            _sub(port, 'PORT_DHCP_ENABLE', 'true')
+        if port.findtext('TYPE', '').startswith('eAccessPointWireless') and c.get('channel'):
+            _sub(port, 'CHANNEL', str(c['channel']))
+
+
+def _set_port_ip(p, ip, mask, gw):
+    for tag, val in (('IP', ip), ('SUBNET', mask), ('PORT_GATEWAY', gw), ('PORT_DHCP_ENABLE', 'false')):
+        _sub(p, tag, val)
+    if p.find('DHCP_SERVER_IP') is None:                         # keep Packet Tracer's element order: before NAME
+        el = ET.Element('DHCP_SERVER_IP')
+        kids = list(p)
+        idx = next((i for i, k in enumerate(kids) if k.tag in ('NAME', 'MANAGEMENT_INTERFACE')), len(kids))
+        p.insert(idx, el)
+    p.find('DHCP_SERVER_IP').text = '0.0.0.0'
+
+
+def _wlc(e, c, pt):
+    """Wireless LAN Controller (WLC-3504), written the way Packet Tracer saves a configured one.
+    c = {hostname, mgmt: {ip, mask, gw}, interfaces: [{name, vlan, ip, mask, gw}], wlans: [{id, name, ssid, psk, interface, vlan}],
+         ap_groups: [{name, wlans: [...], aps: [AP device names]}], admin: [user, password]}"""
+    used = _all_macs(pt.root)
+    _sub(e, 'HOSTNAME', c['hostname'])
+    _sub(e, 'IN_SETUP_MODE', 'false')
+    m = c['mgmt']
+    mp = e.find('MANAGEMENT_INTERFACE/PORT')
+    _set_port_ip(mp, m['ip'], m['mask'], m['gw'])
+    wi = e.find('WLC_INTERFACES')
+    ports = {p.findtext('NAME'): p for p in wi}
+    mg = ports['management']
+    _set_port_ip(mg, m['ip'], m['mask'], m['gw'])
+    _sub(mg, 'VLAN_NUMBER', '0')                                 # untagged = native VLAN 99 on the core's WLC trunk
+    _sub(mg, 'PHYSICAL_PORT_NUMBER', '1')
+    _sub(mg, 'DYNAMIC_AP_MANAGER_ENABLED', 'true')
+    _set_port_ip(ports['virtual'], '192.0.2.1', '255.255.255.255', '')
+    for name, p in ports.items():
+        if name not in ('management', 'virtual'):
+            wi.remove(p)
+    for i in c['interfaces']:
+        p = copy.deepcopy(mg)
+        mac = _new_mac(used)
+        for tag in ('MACADDRESS', 'BIA'):
+            _sub(p, tag, mac)
+        _sub(p, 'IPV6_DEFAULT_LINK_LOCAL', _ll(mac))
+        _set_port_ip(p, i['ip'], i['mask'], i['gw'])
+        _sub(p, 'NAME', i['name'])
+        _sub(p, 'VLAN_NUMBER', str(i['vlan']))
+        _sub(p, 'PHYSICAL_PORT_NUMBER', '1')
+        _sub(p, 'DYNAMIC_AP_MANAGER_ENABLED', 'false')
+        wi.append(p)
+    ac = e.find('CAPWAP_AC')
+    wl = _sub(ac, 'WLANS')
+    for x in list(wl):
+        wl.remove(x)
+    for w in c['wlans']:
+        x = ET.SubElement(wl, 'WLAN_CONFIG')
+        for tag, val in (('NAME', w['name']), ('SSID', w['ssid']), ('AUTHEN_TYPE', WPA2_PSK), ('ENCRYPT_TYPE', AES),
+                         ('WEP_KEY', w['psk']), ('RADIUS_IP', ''), ('RADIUS_PORT', '0'), ('RADIUS_SECRET', ''),
+                         ('RADIUS_SERVER_INDEX', '0'), ('VLAN', str(w['vlan'])), ('ID', str(w['id'])), ('ENABLED', 'true'),
+                         ('INTERFACE_NAME', w['interface']), ('WLAN_SWITCH_MODE', '0'), ('WLAN_AUTHEN_MODE', '0')):
+            ET.SubElement(x, tag).text = val
+    names = pt.by_name()
+
+    def ap_mac(n):
+        for p in names[n].find('ENGINE').iter('PORT'):
+            if p.findtext('TYPE') == 'eCopperGigabitEthernet':
+                return p.findtext('MACADDRESS')
+    groups = _sub(ac, 'AP_GROUPS')
+    for x in list(groups):
+        groups.remove(x)
+    aps = _sub(ac, 'APS')
+    for x in list(aps):
+        aps.remove(x)
+    for g in c['ap_groups']:
+        x = ET.SubElement(groups, 'AP_GROUP')
+        ET.SubElement(x, 'NAME').text = g['name']
+        ET.SubElement(x, 'DESCRIPTION').text = g.get('description', '')
+        ws = ET.SubElement(x, 'WLANS')
+        for w in g['wlans']:
+            ET.SubElement(ET.SubElement(ws, 'WLAN'), 'NAME').text = w
+        for n in g.get('aps', []):
+            if n in names:
+                a = ET.SubElement(aps, 'AP')
+                ET.SubElement(a, 'MAC').text = ap_mac(n)
+                ET.SubElement(a, 'AP_GROUP').text = g['name']
+    lu = _sub(ac, 'LOCAL_USERS')
+    for x in list(lu):
+        lu.remove(x)
+    ET.SubElement(lu, 'LOCAL_USER_ID').text = c['admin'][0]
+    ET.SubElement(lu, 'LOCAL_USER_PW').text = c['admin'][1]
+    _services(e, {'dhcp': False})                               # the WLC's own day-0 DHCP pool stays off: W19-SRV hands out addresses
+
+
+# ------------------------------------------------------------------ physical cable lengths
+def cable_lengths(pt):
+    """[(metres, a, b, cable)] for every link, measured the way Packet Tracer does it: between the devices' positions in
+    the physical workspace. A device inside a rack counts as being where the rack is."""
+    pos = {}
+
+    def walk(n, ox, oy, rack):
+        sx, sy = float(n.findtext('SX') or 1), float(n.findtext('SY') or 1)
+        kids = n.find('CHILDREN')
+        for k in (kids if kids is not None else []):
+            kx, ky = ox + float(k.findtext('X')) * sx, oy + float(k.findtext('Y')) * sy
+            here = rack or ((kx, ky) if k.findtext('NAME') == 'Rack' else None)
+            pos[k.findtext('NAME')] = rack or (kx, ky)
+            walk(k, kx, ky, here)
+    walk(pt.phys, 0.0, 0.0, None)
+    out = []
+    for l in pt.link_list():
+        pa, pb = pos.get(l['a']), pos.get(l['b'])
+        if pa and pb:
+            out.append((((pa[0] - pb[0]) ** 2 + (pa[1] - pb[1]) ** 2) ** .5, l['a'], l['b'], l['cable']))
+    return sorted(out, reverse=True)
+
+
+def cables():
+    net = load_net()
+    for vname, v in variants(net).items():
+        path = ROOT / v['pt_file']
+        if not path.exists():
+            continue
+        ls = cable_lengths(PT(path))
+        bad = [x for x in ls if x[0] > COPPER_MAX_M and x[3] in ('eStraightThrough', 'eCrossOver')]
+        print('%-14s %-24s longest copper run %.0f m, %d link(s) over %d m' % (vname, v['pt_file'], ls[0][0] if ls else 0, len(bad), COPPER_MAX_M))
+        for x in bad[:10]:
+            print('    %.0f m  %s <-> %s' % x[:3])
+
+
+_TPL_CACHE = {}       # decoded template files (decoding is slow in pure Python)
+POST_KEYS = ('iot_server', 'wlc')   # configs that need every device in place first (serial numbers, AP MAC addresses)
 
 
 def build_pkt(net, vname, building):
@@ -751,7 +1007,10 @@ def build_pkt(net, vname, building):
             dev = names[d['name']]
             node = pt.node(d['name'])[0]
         else:
-            tsrc = PT(d['pt_template_file']) if d.get('pt_template_file') else src
+            tf = d.get('pt_template_file')
+            if tf and tf not in _TPL_CACHE:
+                _TPL_CACHE[tf] = PT(tf)
+            tsrc = _TPL_CACHE[tf] if tf else src
             snames = tsrc.by_name()
             tpl = d.get('pt_template')
             if tpl and tpl not in snames:
@@ -777,7 +1036,7 @@ def build_pkt(net, vname, building):
             dev.find('WORKSPACE/LOGICAL/Y').text = str(lg[1])
         cfg = (d.get('pt_config') or {}).get(vname)
         if cfg:
-            apply_config(dev, {k: v for k, v in cfg.items() if k != 'iot_server'})
+            apply_config(dev, {k: v for k, v in cfg.items() if k not in POST_KEYS})
     seen = set()                                                # duplicate serial numbers break IoT registration
     for dv in pt.devices:
         e = dv.find('ENGINE')
@@ -789,10 +1048,11 @@ def build_pkt(net, vname, building):
             sn.text = '%s%04dQ%s' % (pre, rnd.randrange(10000), ''.join(rnd.choice('0123456789ABCDEFGHJKLMNPQRSTUVWXYZ') for _ in range(3)))
         seen.add(sn.text)
     names_now = pt.by_name()
-    for d in vdevs:                                             # IoT rules need every device's serial number
+    for d in vdevs:                                             # IoT rules need every device's serial number, the WLC the AP MACs
         cfg = (d.get('pt_config') or {}).get(vname) or {}
-        if cfg.get('iot_server'):
-            apply_config(names_now[d['name']], {'iot_server': cfg['iot_server']}, pt)
+        post = {k: v for k, v in cfg.items() if k in POST_KEYS}
+        if post:
+            apply_config(names_now[d['name']], post, pt)
     key = lambda a, ap, b, bp: tuple(sorted([(a, ap), (b, bp)]))
     want = {key(l['a'], l['a_port'], l['b'], l['b_port']): l for l in vlinks}
     names = pt.ref_names()
@@ -808,13 +1068,20 @@ def build_pkt(net, vname, building):
     for k, l in want.items():
         if k not in have:
             make_link_from(pt, src, l)
-    for note in pt.root.iter('NOTE'):                          # logical-view notes: {"first words": "new text"}
+    parents = {c: p for p in pt.root.iter() for c in p}
+    for note in list(pt.root.iter('NOTE')):                    # logical-view notes: {"first words": "new text"}; null = delete
         for start, text in (net.get('pt_notes') or {}).get(vname, {}).items():
             if (note.findtext('TEXT') or '').startswith(start):
+                if text is None:
+                    parents[note].remove(note)
+                    break
                 note.find('TEXT').text = text
     for f in FLOORS:
         set_floor_image(pt, '%dF' % f, render_floor(building, f, net))
     layout_building(pt)
+    long_runs = [x for x in cable_lengths(pt) if x[0] > COPPER_MAX_M and x[3] in ('eStraightThrough', 'eCrossOver')]
+    for x in long_runs:
+        print('WARNING %s: %s <-> %s is %.0f m of copper - Packet Tracer will show it down' % (out.name, x[1], x[2], x[0]))
     pt.save(out)
     return out.name
 
@@ -860,14 +1127,18 @@ def build():
             o['placed'] = False
         else:
             o.update(placed=True, f=d['floor'], x=d['x'], z=d['z'])
-    save_3d(html, layout)
-    LAYOUT_JSON.write_text(json.dumps({'building': 'W19 Endicott', 'note': 'devices/links = editable layout; building = traced floor plans (metres, 54 x 54 m footprint)',
-                                       'layout': layout, 'building_model': building}, indent=1, ensure_ascii=False) + '\n', encoding='utf8')
+    if SKIP_3D:
+        # someone else is editing index.html: leave it (and w19-layout.json, which mirrors it) untouched
+        print('FG_SKIP_3D=1: index.html and %s NOT written' % LAYOUT_JSON.name)
+    else:
+        save_3d(html, layout)
+        LAYOUT_JSON.write_text(json.dumps({'building': 'W19 Endicott', 'note': 'devices/links = editable layout; building = traced floor plans (metres, 54 x 54 m footprint)',
+                                           'layout': layout, 'building_model': building}, indent=1, ensure_ascii=False) + '\n', encoding='utf8')
     NET.write_text(json.dumps(net, indent=1, ensure_ascii=False) + '\n', encoding='utf8')
-    print('built %s, index.html and %s' % (', '.join(built), LAYOUT_JSON.name))
+    print('built %s%s' % (', '.join(built), '' if SKIP_3D else ', index.html and ' + LAYOUT_JSON.name))
     check()
 
 
 if __name__ == '__main__':
     cmd = sys.argv[1] if len(sys.argv) > 1 else 'check'
-    {'check': check, 'pull': pull, 'build': build}[cmd]()
+    {'check': check, 'pull': pull, 'build': build, 'cables': cables}[cmd]()
