@@ -1,7 +1,7 @@
 # Packet Tracer demo guide (Team Flame Guard, W19)
 
 Step-by-step instructions for the presenter. Every file is generated from `w19-network.json`; see section 7 to rebuild them.
-Tested with **Cisco Packet Tracer 9.0.1**. The exact addresses are in [IP_PLAN.md](IP_PLAN.md).
+Built for **Cisco Packet Tracer 9.0.1** (not yet run in Packet Tracer – see section 6). The exact addresses are in [IP_PLAN.md](IP_PLAN.md).
 
 | File | What it shows | Size | Open, then wait |
 |---|---|---|---|
