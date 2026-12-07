@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flame Guard – Final Project Report</title>
+<style>
+@font-face { font-family: "Slab"; src: url("assets/AlfaSlabOne-Regular.ttf"); }
+@font-face { font-family: "Bree"; src: url("assets/BreeSerif-Regular.ttf"); }
+@font-face { font-family: "Mont"; src: url("assets/Montserrat.ttf"); font-weight: 100 900; font-style: normal; }
+@font-face { font-family: "Mont"; src: url("assets/Montserrat-Italic.ttf"); font-weight: 100 900; font-style: italic; }
+
+:root {
+  --ink: #282028; --ink2: #1b161b; --ink3: #3a3039;
+  --orange: #f0932b; --flame: #e2531c; --yellow: #ffcf3f; --smoke: #8f878d;
+  --paper: #ffffff; --tint: #fbf3ea; --line: #e6dcd2; --text: #2a2329; --muted: #6d6469;
+}
+@page {
+  size: A4; margin: 20mm 17mm 19mm 17mm;
+  @top-left { content: "FLAME GUARD · W19 FINAL REPORT"; font: 600 7pt "Mont"; letter-spacing: .12em; color: #a29aa0; vertical-align: bottom; padding-bottom: 4mm; }
+  @top-right { content: string(chapter); font: 600 7pt "Mont"; letter-spacing: .12em; color: var(--orange); vertical-align: bottom; padding-bottom: 4mm; text-transform: uppercase; }
+  @bottom-right { content: counter(page); font: 700 8.5pt "Mont"; color: #fff; background: var(--ink); width: 9mm; height: 6mm; text-align: center; vertical-align: middle; margin-top: 5mm; }
+  @bottom-left { content: "Computer Networks PBL · Woosong University · Fall 2026"; font: 500 7pt "Mont"; color: #a29aa0; margin-top: 5mm; }
+}
+@page cover { margin: 0; @top-left { content: none } @top-right { content: none } @bottom-right { content: none } @bottom-left { content: none } }
+@page chap:first { margin-top: 0; @top-left { content: none } @top-right { content: none } }
+@page chap { margin-top: 20mm; }
+.chap { page: chap; }
+@page openerUNUSED { margin: 0; @top-left { content: none } @top-right { content: none } @bottom-left { content: none }
+  @bottom-right { content: counter(page); font: 700 8.5pt "Mont"; color: var(--ink); background: var(--orange); width: 9mm; height: 6mm; text-align: center; vertical-align: middle; margin: 0 17mm 9mm 0; } }
+
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+html, body { overflow-x: clip; }  /* full-bleed bands must not make Chrome shrink the pages */
+body { margin: 0; font-family: "Mont", sans-serif; font-size: 9.1pt; line-height: 1.5; color: var(--text); font-weight: 450; }
+p { margin: 0 0 2.6mm; text-align: justify; hyphens: auto; }
+b, strong { font-weight: 700; }
+a { color: var(--flame); text-decoration: none; }
+code { font-family: Consolas, monospace; font-size: 8.6pt; background: #f4ece4; padding: 0 1.2mm; border-radius: 1mm; }
+
+/* ---------- cover ---------- */
+.cover { page: cover; position: relative; width: 210mm; height: 297mm; background: var(--ink); color: #fff; overflow: hidden; break-after: page; }
+.cover .grain, .opener .grain { position: absolute; inset: 0; opacity: .5; background: url("assets/grain.png"); }
+.cover .art { position: absolute; right: -6mm; bottom: 0; width: 176mm; height: 176mm; background: url("assets/cover-art.jpg") right bottom / cover no-repeat; }
+.cover .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 120mm; background: linear-gradient(180deg, rgba(40,32,40,0) 0%, rgba(27,22,27,.15) 55%, rgba(27,22,27,.92) 100%); }
+.cover .top { position: absolute; left: 18mm; top: 20mm; right: 18mm; }
+.kicker { font: 700 8.5pt "Mont"; letter-spacing: .2em; color: var(--orange); text-transform: uppercase; }
+.cover h1 { font-family: "Slab"; font-weight: 400; font-size: 44pt; line-height: 1.04; margin: 6mm 0 7mm; letter-spacing: .005em; }
+.cover .sub { font-size: 11.5pt; line-height: 1.5; color: #e9e2e6; max-width: 120mm; }
+.cover .rule { width: 26mm; height: 2.2mm; background: var(--orange); margin: 9mm 0 0; }
+.cover .meta { position: absolute; left: 18mm; bottom: 16mm; right: 18mm; display: flex; justify-content: space-between; align-items: flex-end; }
+.cover .meta .team { font-family: "Bree"; font-size: 12pt; line-height: 1.5; }
+.cover .meta .team b { font-family: "Slab"; font-weight: 400; font-size: 17pt; display: block; margin-bottom: 1mm; color: var(--yellow); }
+.cover .meta .date { text-align: right; font-size: 8.5pt; color: #d8d0d5; line-height: 1.6; }
+
+/* ---------- chapter opener (dark band across the top of the chapter's first page) ---------- */
+.opener { position: relative; height: 84mm; margin: 0 0 7mm; border-radius: 0 0 2mm 2mm; background: var(--ink); color: #fff; overflow: hidden; break-before: page; break-after: avoid; }
+.opener .smoke { position: absolute; left: 0; top: 0; width: 20mm; height: 92mm; background: url("assets/smoke-left.png") left top / contain no-repeat; }
+.opener .flames { position: absolute; left: 0; bottom: 0; width: 40mm; height: 54mm; background: url("assets/flame-corner.png") left bottom / contain no-repeat; }
+.opener .num { position: absolute; left: 30mm; top: 18mm; font-family: "Slab"; font-size: 64pt; line-height: 1; color: var(--orange); }
+.opener .ttl { position: absolute; left: 30mm; right: 12mm; top: 44mm; }
+.opener h1 { font-family: "Slab"; font-weight: 400; font-size: 24pt; line-height: 1.08; margin: 0 0 3mm; text-transform: uppercase; string-set: chapter attr(data-short); }
+.opener .lead { font-size: 10pt; line-height: 1.5; color: #e6dee3; max-width: 150mm; }
+.opener ul.inthis { display: none; }
+.opener + section > h2:first-child { margin-top: 0; }
+
+/* ---------- headings ---------- */
+h2 { font-family: "Slab"; font-weight: 400; font-size: 16pt; line-height: 1.15; color: var(--ink); margin: 6mm 0 2.5mm; text-transform: uppercase; break-after: avoid; }
+h2 .n { color: var(--orange); margin-right: 2.5mm; }
+h3 { font-family: "Bree"; font-weight: 400; font-size: 12.2pt; color: var(--flame); margin: 5mm 0 1.8mm; break-after: avoid; }
+h2 + h3 { margin-top: 2mm; }
+.section { break-before: page; }
+.nobreak { break-inside: avoid; }
+
+/* ---------- blocks ---------- */
+.callout { background: var(--tint); border-left: 2.2mm solid var(--orange); padding: 3.2mm 4.5mm; margin: 3mm 0 4mm; break-inside: avoid; }
+.callout .lbl { font: 800 7.4pt "Mont"; letter-spacing: .16em; color: var(--flame); text-transform: uppercase; display: block; margin-bottom: 1mm; }
+.callout p:last-child { margin-bottom: 0; }
+.dark { background: var(--ink); color: #f2ecef; border-left-color: var(--yellow); }
+.dark .lbl { color: var(--orange); }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 4mm 0 5mm; break-inside: avoid; }
+.kpi { background: var(--ink); color: #fff; padding: 3.5mm 3.5mm 3mm; position: relative; }
+.kpi::before { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 1.2mm; background: var(--orange); }
+.kpi .v { font-family: "Slab"; font-size: 19pt; line-height: 1.05; color: var(--yellow); }
+.kpi .k { font: 600 7.4pt "Mont"; color: #d9d0d6; margin-top: 1.2mm; line-height: 1.35; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.two > * { min-width: 0; }
+ul.clean { margin: 0 0 3mm; padding-left: 4.5mm; }
+ul.clean li { margin: 0 0 1.2mm; }
+ul.clean li::marker { color: var(--orange); }
+
+/* ---------- tables ---------- */
+table { width: 100%; border-collapse: collapse; margin: 2.5mm 0 4.5mm; font-size: 8.3pt; line-height: 1.4; break-inside: auto; }
+thead { display: table-header-group; }
+th { background: var(--ink); color: var(--orange); font: 700 7.4pt "Mont"; text-transform: uppercase; letter-spacing: .06em; text-align: left; padding: 1.6mm 2mm; }
+td { padding: 1.3mm 2mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr { break-inside: avoid; }
+tbody tr:nth-child(even) td { background: #fcf8f4; }
+td.r, th.r { text-align: right; white-space: nowrap; }
+tr.total td { background: var(--tint) !important; font-weight: 800; border-top: 2px solid var(--ink); }
+tr.sub td { font-weight: 700; background: #f6eee6 !important; }
+.ok { color: #1f7a3b; font-weight: 700; }
+.part { color: #b26a00; font-weight: 700; }
+.pend { color: #8a7f86; font-style: italic; }
+
+/* ---------- figures ---------- */
+figure { margin: 3mm 0 5mm; break-inside: avoid; }
+figure img { width: 100%; display: block; border: 1px solid var(--line); }
+figure.dk img { border: 0; }
+figure.mid img { width: 78%; margin: 0 auto; }
+figure.mid figcaption { width: 78%; margin-left: auto; margin-right: auto; }
+figcaption { font-size: 7.9pt; color: var(--muted); margin-top: 1.6mm; line-height: 1.45; }
+figcaption b { color: var(--flame); font-weight: 800; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2.5mm; }
+.grid2 figure, .grid3 figure { margin: 0; }
+.figrow { margin: 3mm 0 1.5mm; break-inside: avoid; }
+.tag { display: inline-block; font: 700 6.8pt "Mont"; letter-spacing: .1em; text-transform: uppercase; padding: .4mm 1.6mm; border-radius: 1mm; background: var(--ink); color: var(--orange); vertical-align: 1px; }
+
+/* ---------- contents ---------- */
+.toc { break-after: page; } .toc h2 { margin-top: 4mm; }
+.toc ol { list-style: none; padding: 0; margin: 4mm 0 0; }
+.toc li { display: flex; align-items: baseline; padding: 1.1mm 0; border-bottom: 1px solid var(--line); font-size: 10.3pt; }
+.toc li .no { font-family: "Slab"; color: var(--orange); width: 11mm; font-size: 12pt; }
+.toc li .t { flex: 1; font-weight: 600; }
+.toc li .s { color: var(--muted); font-size: 8.2pt; font-weight: 500; margin-left: 2mm; }
+.toc li.sub { padding: 1mm 0 1mm 11mm; font-size: 8.8pt; border-bottom: 0; color: var(--muted); }
+.abstract { font-size: 9.5pt; line-height: 1.55; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<section class="cover">
+  <div class="grain"></div>
+  <div class="art"></div>
+  <div class="fade"></div>
+  <div class="top">
+    <div class="kicker">Final project report · Computer Networks PBL</div>
+    <h1>Save the<br>Professor's Life<br>When Fires</h1>
+    <div class="sub">Upgrading the W19 Endicott building network with current Cisco designs and adding a networked fire&nbsp;alarm, a detector and siren in every professor's office.</div>
+    <div class="rule"></div>
+  </div>
+  <div class="meta">
+    <div class="team"><b>Team Flame Guard</b>Pushkal · Islam · Emon · Sadat · Hassan</div>
+    <div class="date">Prof. Edward Youngil Kim<br>Woosong University · Fall 2026<br>Completion presentation · 9 December 2026</div>
+  </div>
+</section>
+
+<!-- ================= ABSTRACT + CONTENTS ================= -->
+<section>
+  <h2 style="margin-top:0">Summary</h2>
+  <div class="abstract">
+  <p>The W19 Endicott building (Start-up Hall) has a slow wired and Wi-Fi network, a single flat VLAN, no Wi-Fi at all on 1F and 3F in the places we could map, and 64 smoke detectors that are not connected to anything. A professor working alone in an office at night would hear nothing if a fire started two rooms away. This report describes how Team Flame Guard surveyed the building, redesigned its network, and added a networked fire alarm. It covers 109 new fire devices on their own VLAN, a server that turns detections into sirens, and rules that keep the alarm working when part of the network burns.</p>
+  <p>The design was built in Cisco Packet Tracer 9.0.1 as one final network (183 devices) plus three small demo files. Everything is generated from a single JSON description of the building, so the Packet Tracer files, the IP plan and a browser-based 3D model of the building always agree. In the 3D model, five fire scenarios (S1–S5) are each detected within 16 seconds, sirens sound 76 ms after detection, and every office outside the fire zone is alerted. This still holds when the fire destroys a zone switch. Estimated Wi-Fi coverage at a good signal level rises from 0 % to 99 % on 1F and from 1 % to 100 % on 3F. Two builds are costed in USD and KRW, one with current Cisco hardware and one with the exact models we simulated. The report ends with what did not work, what we could not verify, and what we would do next.</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="v">109</div><div class="k">networked fire devices on VLAN 40 (66 smoke, 3 flame, 40 sirens)</div></div>
+    <div class="kpi"><div class="v">≤ 0:16</div><div class="k">time to detection in all five fire scenarios (3D model)</div></div>
+    <div class="kpi"><div class="v">+76 ms</div><div class="k">from detection to every rule-matched siren sounding</div></div>
+    <div class="kpi"><div class="v">21 APs</div><div class="k">7 / 8 / 6 per floor; good signal on 99–100 % of each floor</div></div>
+  </div>
+
+  <div class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li><span class="no">1</span><span class="t">Introduction</span><span class="s">problem, objectives, scope, team, schedule</span></li>
+    <li><span class="no">2</span><span class="t">Background and related work</span><span class="s">campus design, Wi-Fi, fire alarm codes, Packet Tracer</span></li>
+    <li><span class="no">3</span><span class="t">Site survey and the as-is network</span><span class="s">what is in W19 today</span></li>
+    <li><span class="no">4</span><span class="t">Network design</span><span class="s">topology, VLANs and IP plan, Wi-Fi, security, QoS</span></li>
+    <li><span class="no">5</span><span class="t">The networked fire alarm</span><span class="s">devices, zones, alarm path, rules</span></li>
+    <li><span class="no">6</span><span class="t">Implementation</span><span class="s">build pipeline, Packet Tracer files, 3D model</span></li>
+    <li><span class="no">7</span><span class="t">Experiments and results</span><span class="s">fire scenarios S1–S5, Wi-Fi coverage, test plan</span></li>
+    <li><span class="no">8</span><span class="t">Cost estimate</span><span class="s">two builds, USD and KRW, verified prices</span></li>
+    <li><span class="no">9</span><span class="t">Discussion</span><span class="s">design decisions, problems we hit, limitations</span></li>
+    <li><span class="no">10</span><span class="t">Conclusion and future work</span></li>
+    <li><span class="no">—</span><span class="t">References</span></li>
+    <li><span class="no">A</span><span class="t">Appendix: how to rebuild and run everything</span></li>
+  </ol>
+  </div>
+</section>
+
+<!-- ================= 1 INTRODUCTION ================= -->
+<section class="opener"><div class="grain"></div><div class="smoke"></div><div class="flames"></div>
+  <div class="num">01</div>
+  <div class="ttl"><h1 data-short="1 · Introduction">Introduction</h1>
+  <div class="lead">Why the W19 network needed a redesign, and why a fire alarm belongs on the network.</div>
+  <ul class="inthis"><li><span>1.1</span>Problem</li><li><span>1.2</span>Objectives</li><li><span>1.3</span>Scope and constraints</li><li><span>1.4</span>Team and schedule</li></ul></div>
+</section>
+
+<section>
+  <h2><span class="n">1.1</span>Problem</h2>
+  <p>The Endicott building (W19) houses the Start-up Hall, lecture and project rooms on 1F, 28 professors' offices, the Dean's office, a conference room, a TA office and the 201 AI Research Institute on 2F, and the Start-up Playground with a roof garden on 3F. Users report that the wired and wireless network has become very slow. The course brief asked us to investigate the current network, design a new one with current Cisco products in Cisco Packet Tracer, and add a fire detector, alarm and siren to every professor's office.</p>
+  <p>The fire part is what gives the project its title. Professors often work alone in a closed office, late in the day. The building's existing smoke detectors are stand-alone: a detector in one room does not warn anyone in another. A fire that starts in an empty office can fill a corridor with smoke before a professor further down the corridor notices anything. Our goal was to put every detector and siren on the network so that one detection can sound sirens anywhere in the building within a fraction of a second.</p>
+
+  <h2><span class="n">1.2</span>Objectives</h2>
+  <table>
+    <thead><tr><th style="width:8%">#</th><th>Objective</th><th style="width:36%">How we prove it</th></tr></thead>
+    <tbody>
+      <tr><td>O1</td><td>Survey the W19 building and document the current network and office layout.</td><td>As-is Packet Tracer file and 3D model of all three floors</td></tr>
+      <tr><td>O2</td><td>Redesign the network: segmented VLANs, central routing, controller-based Wi-Fi, edge security.</td><td><code>W19-final.pkt</code>, IP plan, connectivity tests</td></tr>
+      <tr><td>O3</td><td>A detector and siren in every professor's office, networked, with building-wide alerting.</td><td>Fire scenarios S1–S5 in the 3D model and in Packet Tracer</td></tr>
+      <tr><td>O4</td><td>Wi-Fi coverage on every floor with WPA2 security.</td><td>Coverage heat maps (as-is vs upgraded), WPA2 join test</td></tr>
+      <tr><td>O5</td><td>Estimate the cost of the upgrade.</td><td>Itemised estimate for two builds, USD and KRW</td></tr>
+      <tr><td>O6</td><td>Present and demonstrate the result.</td><td>Completion presentation and live demo files</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">1.3</span>Scope and constraints</h2>
+  <div class="two">
+    <div>
+      <h3>In scope</h3>
+      <ul class="clean">
+        <li>All three floors of W19 (1F, 2F, 3F including the roof garden).</li>
+        <li>Wired access, Wi-Fi, routing, addressing, DHCP/DNS, edge firewall and QoS.</li>
+        <li>Fire detection and alerting over IP; evacuation timing in a 3D model.</li>
+        <li>Cost of hardware, cabling, labour and licences.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Constraints</h3>
+      <ul class="clean">
+        <li><b>No network-closet access</b> for students (confirmed 23 Nov 2026): the router, core and closet switches are assumptions sized from the Cisco Campus LAN design guide.</li>
+        <li><b>Packet Tracer limits:</b> no current Catalyst 9000 / Wi-Fi 6E models, no ASA 5506-X template, partial QoS, one smoke value per floor.</li>
+        <li><b>No measurement tools:</b> Wi-Fi figures are model estimates, not site measurements.</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2><span class="n">1.4</span>Team and schedule</h2>
+  <p>Team Flame Guard has five members. The roles agreed at the start of the project were: <b>Pushkal</b>, team leader, system integration and testing; <b>Islam</b>, co-leader, IoT sensors and hardware; <b>Emon</b>, wireless network and schedule; <b>Sadat</b>, wired network, budget and equipment; <b>Hassan</b>, alert and monitoring software and presentation. Weekly reports and the cooperation history are kept in the team's Notion workspace, and all source files are on GitHub (<a href="https://github.com/Pushkaltoocool/FlameGuard">github.com/Pushkaltoocool/FlameGuard</a>).</p>
+  <table>
+    <thead><tr><th style="width:14%">Week</th><th style="width:14%">Date</th><th>Milestone</th><th style="width:30%">Output</th></tr></thead>
+    <tbody>
+      <tr><td>Week 9</td><td>28 Oct</td><td>Team formed, ground rules signed, first photos of fire equipment</td><td>56 survey photos</td></tr>
+      <tr><td>Week 10</td><td>4 Nov</td><td>Site survey of 1F and 2F; 3D walkthrough editor</td><td>373 items placed in the 3D model</td></tr>
+      <tr><td>Week 11</td><td>11 Nov</td><td><b>Proposal presentation</b></td><td>Proposal deck</td></tr>
+      <tr><td>Week 12</td><td>18 Nov</td><td>Network plan; JSON ↔ 3D ↔ Packet Tracer sync tool; as-is file</td><td><code>W19-as-is.pkt</code>, draft upgrade</td></tr>
+      <tr><td>Week 13</td><td>25 Nov</td><td><b>Progress presentation</b>; IP plan; first fire simulation (S1)</td><td>IP plan, fire demo, 3D fire drill</td></tr>
+      <tr><td>Week 14</td><td>2 Dec</td><td>Final network, Wi-Fi/WPA2, firewall, scenarios S1–S5, cost estimate</td><td><code>W19-final.pkt</code> + 3 demo files</td></tr>
+      <tr><td>Week 15</td><td>9 Dec</td><td><b>Completion presentation and demonstration</b></td><td>This report, final deck</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= 2 BACKGROUND ================= -->
+<section class="opener"><div class="grain"></div><div class="smoke"></div><div class="flames"></div>
+  <div class="num">02</div>
+  <div class="ttl"><h1 data-short="2 · Background">Background and related work</h1>
+  <div class="lead">The design guides, standards and earlier student work that shaped our choices.</div>
+  <ul class="inthis"><li><span>2.1</span>Campus network design</li><li><span>2.2</span>Controller-based Wi-Fi</li><li><span>2.3</span>Fire alarm systems</li><li><span>2.4</span>Packet Tracer as a design tool</li></ul></div>
+</section>
+
+<section>
+  <h2><span class="n">2.1</span>Campus network design</h2>
+  <p>Cisco's <i>Campus LAN and Wireless LAN Solution Design Guide</i> [1] describes the classic three-tier model (core, distribution, access) and recommends a <b>collapsed core</b>, where core and distribution share one layer, for a single building of modest size. In a collapsed core, every VLAN's default gateway is a switched virtual interface (SVI) on the core switch, so routing between VLANs happens at wire speed without a router-on-a-stick. Access switches connect to the core over 802.1Q trunks. Rapid PVST+ (or a StackWise Virtual pair in current hardware) prevents loops. W19 is one three-storey building with a few hundred users, which is exactly the case the guide describes.</p>
+  <p>The same guide recommends separating traffic by role into VLANs, for example faculty, labs, staff Wi-Fi, student Wi-Fi, building systems and management. This keeps broadcast domains small and lets access-control lists (ACLs) protect sensitive groups. Our fire devices are a "building system" in that sense. They get their own VLAN, and an ACL keeps them away from everything except the alert server.</p>
+
+  <h2><span class="n">2.2</span>Controller-based Wi-Fi</h2>
+  <p>Large sites run lightweight access points that join a wireless LAN controller (WLC) using CAPWAP [3]. The controller holds the SSIDs, security settings and VLAN mapping centrally. An <b>AP group</b> can map the same SSID to a different VLAN in each area, so students see one network name everywhere while each floor gets its own address pool. WPA2-PSK with AES is the minimum we would accept for a building network. In the real build, WPA3 or 802.1X (WPA2-Enterprise) with the university's directory would replace the shared key. The design target for good coverage is −67 dBm, the usual threshold for reliable voice and video.</p>
+
+  <h2><span class="n">2.3</span>Fire alarm systems</h2>
+  <p>NFPA 72 [4] (and the Korean fire-safety standards that follow the same principles) defines how detectors, notification appliances (sirens and strobes) and the fire alarm control panel work together. Life-safety signalling must be reliable and supervised, and it must not depend on a best-effort network. That is why our design keeps a real addressable fire panel in the purchased build. The IP network adds <b>building-wide awareness</b>: the panel's events reach an alert server, which can sound sirens in other zones and notify people. It does not replace the panel. In Packet Tracer the IoT smoke detectors, sirens and the IoT registration server stand in for the panel, the detectors and the gateway.</p>
+
+  <h2><span class="n">2.4</span>Packet Tracer as a design tool</h2>
+  <p>Shemsi [5] shows how Packet Tracer can be used to design and verify a whole campus network before buying hardware: VLANs, routing, DHCP, wireless and ACLs can all be configured and tested in simulation. Cisco's NetAcad course [6] covers its IoT features: smart devices that register to a server and are driven by rules ("if smoke detector alarm is on, turn siren on"). Packet Tracer has known limits. It ships older device models (3650, ISR4331, WLC-3504), supports only part of the Catalyst QoS command set, measures cable lengths from the physical view, and keeps a single smoke level per physical container (one per floor in our file). Sections 6 and 9 describe how each limit affected our build.</p>
+
+  <div class="callout"><span class="lbl">What we took from related work</span>
+  <p>Collapsed core with SVIs [1]; role-based VLANs with ACLs [1]; one WLC with AP groups and WPA2 [3]; a real fire panel stays in the purchased design, with the network adding alerting [4]; validate everything in Packet Tracer first [5, 6].</p></div>
+</section>
+
+<!-- ================= 3 SURVEY ================= -->
+<section class="opener"><div class="grain"></div><div class="smoke"></div><div class="flames"></div>
+  <div class="num">03</div>
+  <div class="ttl"><h1 data-short="3 · Site survey">Site survey and the as-is network</h1>
+  <div class="lead">What we found in W19, what we could not see, and how we recorded it.</div>
+  <ul class="inthis"><li><span>3.1</span>Survey method</li><li><span>3.2</span>Findings</li><li><span>3.3</span>As-is network model</li><li><span>3.4</span>Problems identified</li></ul></div>
+</section>
+
+<section>
+  <h2><span class="n">3.1</span>Survey method</h2>
+  <p>We walked every corridor of 1F and 2F, photographed network and fire equipment (56 photos in the first week alone), and mapped room numbers against the 1F directory sign and the 2F evacuation map. Everything we found was placed in a browser-based 3D walkthrough editor built for the project: a model of the building on a 54 × 54 m footprint with walls, rooms, stairs and openings traced from the maps. By 5 November the model held 373 items, including PCs, detectors, APs, hubs, CCTV, motion sensors, extinguishers and furniture. Each item has a status: <i>existing (checked)</i>, <i>existing (not yet checked)</i>, <i>proposed</i> or <i>to remove</i>.</p>
+
+  <h2><span class="n">3.2</span>Findings</h2>
+  <table>
+    <thead><tr><th style="width:22%">Area</th><th>What we found</th></tr></thead>
+    <tbody>
+      <tr><td>Wi-Fi</td><td>Cisco APs labelled <code>WSU_W19_2F_xxxx</code>: 5 with a recorded position on 2F, 2 more seen on 2F and 3 seen on 1F without a recorded position. None on 3F.</td></tr>
+      <tr><td>Wired</td><td>Two Umbrix ceiling hubs on 2F (<code>02F_HUB_A/B</code>), two on 1F; PCs in most offices, 24 workstations in 201, 22 PCs in lecture room 101.</td></tr>
+      <tr><td>Addressing</td><td>One flat network, DHCP 172.19.0.0/22 from the campus gateway (seen on clients).</td></tr>
+      <tr><td>Fire safety</td><td>64 round smoke detectors (47 on 2F corridors and rooms, the rest on 1F), hydrant cabinets with bell and call point, extinguishers and sprinklers. None of the detectors is networked.</td></tr>
+      <tr><td>Security</td><td>Motion sensors along the 2F corridor and dome CCTV cameras.</td></tr>
+      <tr><td>Rooms</td><td>28 professors' offices (202–217, 221–232), Dean's office 220, Conference Room, TA office. There is no room 219.</td></tr>
+      <tr><td>Not accessible</td><td>The network closet (router, core, patch panels, campus uplink) and the fire alarm control panel.</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">3.3</span>As-is network model</h2>
+  <p>We rebuilt today's network in Packet Tracer as <code>W19-as-is.pkt</code>. It contains only devices seen on site, plus three clearly labelled assumptions for the closet (campus gateway, closet switch, campus WLC). It has one VLAN and the 64 existing smoke detectors, which are not connected to anything. Figure 3.1 shows the logical view.</p>
+  <figure class="mid"><img src="assets/img/pt-1-as-is-topology.jpg"><figcaption><b>Figure 3.1</b> As-is network in Packet Tracer: a flat VLAN behind an assumed campus gateway, ceiling hubs feeding the existing APs and PCs, and stand-alone smoke detectors.</figcaption></figure>
+  <div class="grid2 figrow">
+    <figure><img src="assets/img/pt-phys-asis-2F.jpg"><figcaption><b>Figure 3.2</b> As-is 2F in the Packet Tracer physical view.</figcaption></figure>
+    <figure><img src="assets/img/wifi-asis-2F.jpg"><figcaption><b>Figure 3.3</b> As-is 2F Wi-Fi estimate: the north and west offices are covered, the south-east corner is weak.</figcaption></figure>
+  </div>
+
+  <h2><span class="n">3.4</span>Problems identified</h2>
+  <ul class="clean">
+    <li><b>One flat VLAN</b> for every PC, phone, AP and camera: one large broadcast domain, no separation between staff, students and building systems, and no place to apply policy.</li>
+    <li><b>Wi-Fi gaps:</b> no mapped AP on 1F (where lectures are held) and none on 3F; 2F is covered mostly by older APs on 100 Mbit ceiling hubs.</li>
+    <li><b>Stand-alone fire detectors:</b> a detection is only heard in the room itself, so a professor down the corridor is not warned.</li>
+    <li><b>No visible security boundary</b> at the building edge, and no content filtering.</li>
+    <li><b>No documentation</b> of closet devices, cable categories or wall ports.</li>
+  </ul>
+</section>
+
+<!-- ================= 4 NETWORK DESIGN ================= -->
+<section class="opener"><div class="grain"></div><div class="smoke"></div><div class="flames"></div>
+  <div class="num">04</div>
+  <div class="ttl"><h1 data-short="4 · Network design">Network design</h1>
+  <div class="lead">A collapsed-core network with role-based VLANs, a wireless controller, an edge firewall and priority for fire traffic.</div>
+  <ul class="inthis"><li><span>4.1</span>Topology and routing</li><li><span>4.2</span>VLANs and IP plan</li><li><span>4.3</span>Services</li><li><span>4.4</span>Wi-Fi</li><li><span>4.5</span>Security</li><li><span>4.6</span>QoS</li></ul></div>
+</section>
+
+<section>
+  <h2><span class="n">4.1</span>Topology and routing</h2>
+  <p>Figure 4.1 shows the final network. <b>W19-R1</b> (ISR4331) is the edge router: it hands off to the campus/ISP gateway, performs PAT for the whole site and runs the edge firewall ACL. <b>W19-CORE</b> (Catalyst 3650-24PS) is the collapsed core. It holds an SVI gateway (<code>.1</code>) for every VLAN, relays DHCP with <code>ip helper-address</code>, and has a default route to W19-R1 over 10.19.255.0/30. Below it sit the user access layer (1F/2F access switches, the four existing ceiling hubs and the new 3F-ACC), the six fire-zone switches, the WLC with 21 APs, and the two servers. Rapid PVST+ runs on all switches, and every trunk uses an unused native VLAN (999).</p>
+  <figure class="dk">
+  <svg viewBox="0 0 760 400" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Mont" font-size="10">
+    <rect width="760" height="400" fill="#282028"/>
+    <g stroke="#8f878d" stroke-width="1.4" fill="none">
+      <line x1="380" y1="44" x2="380" y2="92"/><line x1="380" y1="122" x2="380" y2="168"/>
+      <line x1="380" y1="198" x2="110" y2="262"/><line x1="380" y1="198" x2="290" y2="262"/><line x1="380" y1="198" x2="470" y2="262"/><line x1="380" y1="198" x2="650" y2="262"/>
+      <line x1="430" y1="183" x2="560" y2="150"/><line x1="430" y1="183" x2="650" y2="150"/>
+      <line x1="330" y1="183" x2="190" y2="150"/>
+    </g>
+    <g stroke="#f0932b" stroke-width="1.6" stroke-dasharray="4 3" fill="none"><line x1="190" y1="150" x2="290" y2="262"/></g>
+    <g font-weight="700">
+      <rect x="320" y="14" width="120" height="30" rx="15" fill="#3a3039" stroke="#8f878d"/><text x="380" y="33" fill="#fff" text-anchor="middle">ISP-GW 172.16.19.1</text>
+      <rect x="310" y="92" width="140" height="30" rx="4" fill="#3a3039" stroke="#f0932b"/><text x="380" y="106" fill="#fff" text-anchor="middle">W19-R1 · ISR4331</text><text x="380" y="117" fill="#ffcf3f" text-anchor="middle" font-size="8">PAT · ACL W19-EDGE-FW</text>
+      <rect x="300" y="168" width="160" height="30" rx="4" fill="#f0932b"/><text x="380" y="182" fill="#282028" text-anchor="middle">W19-CORE · 3650-24PS</text><text x="380" y="193" fill="#282028" text-anchor="middle" font-size="8">SVIs .1 · ip helper · Rapid-PVST</text>
+      <rect x="120" y="135" width="140" height="30" rx="4" fill="#3a3039" stroke="#8f878d"/><text x="190" y="149" fill="#fff" text-anchor="middle">W19-WLC · WLC-3504</text><text x="190" y="160" fill="#cfc6cb" text-anchor="middle" font-size="8">10.19.99.5 · 2 SSIDs</text>
+      <rect x="500" y="135" width="110" height="30" rx="4" fill="#3a3039" stroke="#8f878d"/><text x="555" y="149" fill="#fff" text-anchor="middle">W19-SRV</text><text x="555" y="160" fill="#cfc6cb" text-anchor="middle" font-size="8">DHCP / DNS .60.10</text>
+      <rect x="620" y="135" width="120" height="30" rx="4" fill="#3a3039" stroke="#e2531c"/><text x="680" y="149" fill="#fff" text-anchor="middle">FIRE-IOT-SRV</text><text x="680" y="160" fill="#ffcf3f" text-anchor="middle" font-size="8">10.19.60.20 · 83 rules</text>
+    </g>
+    <g font-weight="700">
+      <rect x="30" y="262" width="160" height="58" rx="4" fill="#3a3039" stroke="#8f878d"/><text x="110" y="279" fill="#fff" text-anchor="middle">User access</text><text x="110" y="293" fill="#cfc6cb" text-anchor="middle" font-size="8">1F-ACC · 2F-ACC · 3F-ACC</text><text x="110" y="305" fill="#cfc6cb" text-anchor="middle" font-size="8">4 ceiling hubs (existing)</text><text x="110" y="316" fill="#cfc6cb" text-anchor="middle" font-size="8">VLAN 10 / 20 / 50</text>
+      <rect x="210" y="262" width="160" height="58" rx="4" fill="#3a3039" stroke="#f0932b"/><text x="290" y="279" fill="#fff" text-anchor="middle">21 access points</text><text x="290" y="293" fill="#cfc6cb" text-anchor="middle" font-size="8">1F 7 · 2F 8 · 3F 6</text><text x="290" y="305" fill="#cfc6cb" text-anchor="middle" font-size="8">CAPWAP to WLC (dashed)</text><text x="290" y="316" fill="#cfc6cb" text-anchor="middle" font-size="8">VLAN 30 / 32–38</text>
+      <rect x="390" y="262" width="160" height="58" rx="4" fill="#3a3039" stroke="#e2531c"/><text x="470" y="279" fill="#fff" text-anchor="middle">6 fire-zone switches</text><text x="470" y="293" fill="#cfc6cb" text-anchor="middle" font-size="8">1F N/S · 2F N/E/S · 3F</text><text x="470" y="305" fill="#cfc6cb" text-anchor="middle" font-size="8">trunks allow VLAN 40, 99 only</text><text x="470" y="316" fill="#ffcf3f" text-anchor="middle" font-size="8">109 detectors + sirens</text>
+      <rect x="570" y="262" width="160" height="58" rx="4" fill="#3a3039" stroke="#8f878d"/><text x="650" y="279" fill="#fff" text-anchor="middle">Management VLAN 99</text><text x="650" y="293" fill="#cfc6cb" text-anchor="middle" font-size="8">every switch SVI 10.19.99.x</text><text x="650" y="305" fill="#cfc6cb" text-anchor="middle" font-size="8">AP mgmt via DHCP .100+</text><text x="650" y="316" fill="#cfc6cb" text-anchor="middle" font-size="8">native VLAN 999 on trunks</text>
+    </g>
+    <text x="30" y="358" fill="#f0932b" font-weight="800" font-size="9" letter-spacing="1.5">LINKS</text>
+    <text x="30" y="374" fill="#cfc6cb" font-size="9">R1 ↔ CORE 10.19.255.0/30 · R1 ↔ ISP 172.16.19.0/30 · core ↔ access: 802.1Q trunks · all copper runs ≤ 84 m after the relayout (section 6.3)</text>
+  </svg>
+  <figcaption><b>Figure 4.1</b> Final W19 topology (logical). Built in <code>W19-final.pkt</code>: 183 devices, of which 109 are fire devices.</figcaption></figure>
+
+  <h2><span class="n">4.2</span>VLANs and IP plan</h2>
+  <p>The site uses <b>10.19.0.0/16</b> (19 for W19). The third octet equals the VLAN number, so an address tells you its role at a glance: 10.19.40.121 is a fire device, 10.19.10.x is a faculty PC. Student Wi-Fi pools are /23 (510 hosts each) because phones and laptops outnumber wired PCs. The full table of 183 devices is in <code>docs/IP_PLAN.md</code>, generated from the same JSON as the Packet Tracer files.</p>
+  <table>
+    <thead><tr><th>VLAN</th><th>Name</th><th>Subnet</th><th>Hosts</th><th>Addressing</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td>10</td><td>FACULTY</td><td>10.19.10.0/24</td><td class="r">254</td><td>DHCP</td><td>28 offices, Dean, Conference, TA office</td></tr>
+      <tr><td>20</td><td>LABS</td><td>10.19.20.0/24</td><td class="r">254</td><td>DHCP</td><td>201 workstations, 1F lecture/project PCs</td></tr>
+      <tr><td>30</td><td>WIFI-STAFF</td><td>10.19.30.0/24</td><td class="r">254</td><td>DHCP</td><td>Staff SSID</td></tr>
+      <tr><td>32–38</td><td>WIFI-STU-A…D</td><td>10.19.32.0/23 …</td><td class="r">4 × 510</td><td>DHCP</td><td>Student SSID, one pool per floor + spare</td></tr>
+      <tr><td>40</td><td>FIRE-IOT</td><td>10.19.40.0/24</td><td class="r">254</td><td>static</td><td>Detectors and sirens; highest priority</td></tr>
+      <tr><td>50</td><td>SECURITY</td><td>10.19.50.0/24</td><td class="r">254</td><td>DHCP</td><td>CCTV, motion sensors</td></tr>
+      <tr><td>60</td><td>SERVERS</td><td>10.19.60.0/24</td><td class="r">254</td><td>static</td><td>W19-SRV .10, FIRE-IOT-SRV .20</td></tr>
+      <tr><td>99</td><td>MGMT</td><td>10.19.99.0/24</td><td class="r">254</td><td>static / DHCP</td><td>Switches, WLC .5, AP management</td></tr>
+      <tr><td>999</td><td>NATIVE</td><td>–</td><td class="r">–</td><td>–</td><td>Unused native VLAN on every trunk</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">4.3</span>Services</h2>
+  <p><b>W19-SRV</b> (10.19.60.10) serves DHCP for every client VLAN; W19-CORE relays requests with <code>ip helper-address</code>. It also serves DNS for <code>*.w19.local</code>, plus copies of the public names, because Packet Tracer's DNS server cannot forward. <b>FIRE-IOT-SRV</b> (10.19.60.20) is the IoT registration server and holds the 83 fire rules (chapter 5). For the security demo a small simulated Internet sits behind the ISP gateway: a public DNS server, the team's web portal at <code>www.flameguard.w19</code> (six pages and a live status table of the fire zones), a stand-in for <code>www.google.com</code> and a stand-in for <code>tiktok.com</code>.</p>
+
+  <h2><span class="n">4.4</span>Wi-Fi</h2>
+  <p>All 21 APs join <b>W19-WLC</b> (10.19.99.5). They get a management address by DHCP and find the controller through DHCP option 43 and a primary-controller setting. There are two SSIDs, both WPA2-PSK with AES:</p>
+  <table>
+    <thead><tr><th>SSID</th><th>For</th><th>VLAN</th><th>AP group mapping</th></tr></thead>
+    <tbody>
+      <tr><td><b>W19-STAFF</b></td><td>Professors and staff</td><td>30</td><td>Same on every floor</td></tr>
+      <tr><td><b>W19-STUDENT</b></td><td>Students and visitors</td><td>32 / 34 / 36</td><td>AP group W19-1F → 32, W19-2F → 34, W19-3F → 36; VLAN 38 is a spare pool</td></tr>
+    </tbody>
+  </table>
+  <p>There is deliberately <b>no fire or IoT SSID</b>. Fire devices are wired only, so life-safety signalling never depends on radio conditions or on a pre-shared key. AP placement targets roughly 200–260 m² of rooms per AP on every floor: 7 APs on 1F (all new), 8 on 2F (5 existing plus East/218, West/201 and North-Mid), and 6 on 3F (3 in the Playground, 1 in the studio, 2 outdoor on the roof garden). Channels alternate 1/6/11 between neighbouring APs.</p>
+
+  <h2><span class="n">4.5</span>Security</h2>
+  <ul class="clean">
+    <li><b>Edge firewall:</b> extended ACL <code>W19-EDGE-FW</code>, inbound on W19-R1 Gi0/0/1 (the link from the core). It denies any 10.19.0.0/16 host access to <code>tiktok.com</code> (203.0.113.30: tcp/80, tcp/443, then all IP) and denies VLAN 40 to anywhere. Everything else is permitted. <code>no ip unreachables</code> makes a blocked page time out instead of failing fast.</li>
+    <li><b>PAT:</b> W19-R1 translates 10.19.0.0/16 to its outside address 172.16.19.2.</li>
+    <li><b>Fire VLAN isolation:</b> <code>FIRE-IN</code> (inbound on Vlan40) lets fire devices reach only 10.19.60.20; <code>FIRE-OUT</code> (outbound on Vlan40) lets only the alert server and the management VLAN reach them.</li>
+    <li><b>Trunk hygiene:</b> native VLAN 999; the core trunks to the six fire switches allow only VLANs 40 and 99; the WLC trunk allows 30–38 and 99.</li>
+    <li><b>Wi-Fi:</b> WPA2-PSK/AES on both SSIDs (WPA2-Enterprise or WPA3 in the real build).</li>
+  </ul>
+  <div class="callout"><span class="lbl">Why an ACL and not an ASA</span><p>Packet Tracer ships no ASA 5506-X template that our generator could build from, so the firewall in the simulation is an ACL plus PAT on the router. It filters by IP address and port only. In the purchased build this job moves to a Cisco Secure Firewall 1120 with URL filtering, which can block a site by name instead of by address (chapter 8).</p></div>
+
+  <h2><span class="n">4.6</span>Quality of service</h2>
+  <p>On W19-CORE, <code>class-map FIRE-ALARM</code> matches traffic between VLAN 40 and the alert server (ACL <code>FIRE-QOS</code>). <code>policy-map FIRE-PRIORITY</code> marks it <b>DSCP EF</b> (expedited forwarding) inbound on the six fire-switch trunks, so alarm packets go ahead of bulk traffic when a link is congested. Packet Tracer's 3650 accepts only part of the Catalyst QoS command set, so this is configured but cannot be fully demonstrated in simulation.</p>
+</section>
+
+<!-- ================= 5 FIRE ================= -->
+<section class="opener"><div class="grain"></div><div class="smoke"></div><div class="flames"></div>
+  <div class="num">05</div>
+  <div class="ttl"><h1 data-short="5 · Fire alarm">The networked fire alarm</h1>
+  <div class="lead">109 detectors and sirens in six wired zones, one alert server, and rules that keep alerting the building even when a zone is lost.</div>
+  <ul class="inthis"><li><span>5.1</span>Devices and zones</li><li><span>5.2</span>The alarm path</li><li><span>5.3</span>Alert rules</li><li><span>5.4</span>Design choices</li></ul></div>
+</section>
+
+<section>
+  <h2><span class="n">5.1</span>Devices and zones</h2>
+  <p>Every protected room has its own detector and siren, named after the room in both Packet Tracer and the 3D model (for example <i>Smoke 221</i> and <i>Siren 221</i>). Devices are grouped into six fire zones, each on its own switch. This means one failed switch takes out one zone, not the building.</p>
+  <table>
+    <thead><tr><th>Zone</th><th>Switch</th><th>Covers</th><th class="r">Detectors</th><th class="r">Sirens</th></tr></thead>
+    <tbody>
+      <tr><td>2F N</td><td>2F-FIRE-N</td><td>Offices 202–213</td><td class="r">12</td><td class="r">12</td></tr>
+      <tr><td>2F E</td><td>2F-FIRE-E</td><td>214–217, Dean 220, Conference Room, TA office</td><td class="r">7</td><td class="r">7</td></tr>
+      <tr><td>2F S</td><td>2F-FIRE-S</td><td>Offices 221–232</td><td class="r">12</td><td class="r">12</td></tr>
+      <tr><td>1F N</td><td>1F-FIRE-N</td><td>Rooms 101–107 (2 detectors each), sirens North and East</td><td class="r">14</td><td class="r">2</td></tr>
+      <tr><td>1F S</td><td>1F-FIRE-S</td><td>108–112, Storage, Start-up Hall; sirens Hall and South</td><td class="r">16</td><td class="r">2</td></tr>
+      <tr><td>3F R</td><td>3F-FIRE</td><td>Playground, studio, lobby (smoke); roof garden (3 outdoor flame detectors)</td><td class="r">5 + 3</td><td class="r">5</td></tr>
+      <tr class="total"><td colspan="3">Total: 109 networked fire devices</td><td class="r">69</td><td class="r">40</td></tr>
+    </tbody>
+  </table>
+  <p>Fire devices use static addresses that encode the room: on 2F, <i>Smoke 2xx</i> = 10.19.40.1xx and <i>Siren 2xx</i> = 10.19.40.2xx (Smoke 221 is .121, Siren 221 is .221). 1F detectors use .11–.40, 1F sirens .61–.64, and 3F devices .41–.53. Static addresses keep the ACLs and server rules stable. The existing corridor detectors (47 on 2F, 4 on 1F) stay as they are.</p>
+
+  <h2><span class="n">5.2</span>The alarm path</h2>
+  <figure class="dk">
+  <svg viewBox="0 0 760 170" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Mont">
+    <rect width="760" height="170" fill="#282028"/>
+    <g font-weight="700" font-size="10.5" text-anchor="middle">
+      <g><rect x="14" y="40" width="108" height="64" rx="6" fill="#3a3039" stroke="#f0932b"/><text x="68" y="34" fill="#f0932b" font-size="9" letter-spacing="1">1 DETECTOR</text><text x="68" y="64" fill="#fff">Smoke 221</text><text x="68" y="79" fill="#cfc6cb" font-size="8.5">trips at 40 % smoke</text><text x="68" y="92" fill="#cfc6cb" font-size="8.5">10.19.40.121</text></g>
+      <g><rect x="138" y="40" width="108" height="64" rx="6" fill="#3a3039" stroke="#f0932b"/><text x="192" y="34" fill="#f0932b" font-size="9" letter-spacing="1">2 ZONE SWITCH</text><text x="192" y="64" fill="#fff">2F-FIRE-S</text><text x="192" y="79" fill="#cfc6cb" font-size="8.5">VLAN 40 access</text><text x="192" y="92" fill="#cfc6cb" font-size="8.5">trunk 40 + 99</text></g>
+      <g><rect x="262" y="40" width="108" height="64" rx="6" fill="#3a3039" stroke="#f0932b"/><text x="316" y="34" fill="#f0932b" font-size="9" letter-spacing="1">3 CORE</text><text x="316" y="64" fill="#fff">W19-CORE</text><text x="316" y="79" fill="#cfc6cb" font-size="8.5">FIRE-IN ACL</text><text x="316" y="92" fill="#cfc6cb" font-size="8.5">DSCP EF</text></g>
+      <g><rect x="386" y="40" width="108" height="64" rx="6" fill="#e2531c"/><text x="440" y="34" fill="#f0932b" font-size="9" letter-spacing="1">4 SERVER</text><text x="440" y="64" fill="#fff">FIRE-IOT-SRV</text><text x="440" y="79" fill="#ffe3cf" font-size="8.5">10.19.60.20</text><text x="440" y="92" fill="#ffe3cf" font-size="8.5">109 registered</text></g>
+      <g><rect x="510" y="40" width="108" height="64" rx="6" fill="#3a3039" stroke="#f0932b"/><text x="564" y="34" fill="#f0932b" font-size="9" letter-spacing="1">5 RULES</text><text x="564" y="64" fill="#fff">ROOM · GENERAL</text><text x="564" y="79" fill="#cfc6cb" font-size="8.5">FLOOR · HALL</text><text x="564" y="92" fill="#cfc6cb" font-size="8.5">83 rules</text></g>
+      <g><rect x="634" y="40" width="112" height="64" rx="6" fill="#ffcf3f"/><text x="690" y="34" fill="#f0932b" font-size="9" letter-spacing="1">6 SIRENS</text><text x="690" y="64" fill="#282028">Siren 221 …</text><text x="690" y="79" fill="#282028" font-size="8.5">every rule-matched</text><text x="690" y="92" fill="#282028" font-size="8.5">siren on, +76 ms</text></g>
+    </g>
+    <g fill="#f0932b"><path d="M124 72 l10 -5 v10z"/><path d="M248 72 l10 -5 v10z"/><path d="M372 72 l10 -5 v10z"/><path d="M496 72 l10 -5 v10z"/><path d="M620 72 l10 -5 v10z"/></g>
+    <text x="14" y="140" fill="#cfc6cb" font-size="9.5">Steps 1–3 travel up the fire VLAN; the server evaluates the rules (5) and sends "on" back down through the core and zone switches to each siren (6).</text>
+    <text x="14" y="156" fill="#cfc6cb" font-size="9.5">Detectors re-send the alarm edge every 5 s, so one lost packet cannot leave a siren silent.</text>
+  </svg>
+  <figcaption><b>Figure 5.1</b> Alarm path for scenario S1 (fire in office 221). Times are from the 3D model; Packet Tracer uses the same devices, addresses and rules.</figcaption></figure>
+
+  <h2><span class="n">5.3</span>Alert rules</h2>
+  <table>
+    <thead><tr><th style="width:15%">Rule type</th><th class="r" style="width:9%">Count</th><th>Trigger → action</th></tr></thead>
+    <tbody>
+      <tr><td><b>ROOM</b></td><td class="r">69</td><td>A detector → the siren in its own room (1F: its area siren; 3F lobby/roof: every 3F siren).</td></tr>
+      <tr><td><b>GENERAL</b></td><td class="r">6</td><td>Two detectors in each 2F zone (N: 202, 213; E: 214, Conference; S: 221, 232) → <b>every siren in the building</b>.</td></tr>
+      <tr><td><b>FLOOR</b></td><td class="r">6</td><td>Two detectors in each 1F zone and in the 3F zone → every siren on that floor.</td></tr>
+      <tr><td><b>HALL</b></td><td class="r">2</td><td>Start-up Hall detectors → 1F sirens + 2F north sirens (the hall is open to 2F).</td></tr>
+      <tr class="total"><td>Total</td><td class="r">83</td><td>Generated by <code>tools/w19_ipplan.py</code> and written into the server's IoT configuration.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout dark"><span class="lbl">Zone redundancy</span><p>Every 2F zone can raise the general alarm on its own. If a fire destroys one zone switch or its uplink (scenario S5: 2F-FIRE-N), the rules triggered from the other zones still sound every siren outside the dead zone. In the 3D model, a "zone lost" rule on the server raises the building alarm when a zone stops reporting, at T+0:17 instead of T+1:52.</p></div>
+
+  <h2><span class="n">5.4</span>Design choices</h2>
+  <ul class="clean">
+    <li><b>Wired, not Wi-Fi.</b> Detectors and sirens are on PoE-capable wired switches. A fire alarm should not depend on radio coverage, on interference, or on a shared Wi-Fi password.</li>
+    <li><b>One switch per zone.</b> Six small switches instead of one large one limit the damage a single failure or fire can do.</li>
+    <li><b>Static addresses.</b> The ACLs and rules match fixed IPs, and a DHCP outage cannot stop the alarm.</li>
+    <li><b>The panel stays.</b> In the real build an addressable fire panel remains the life-safety device; the network carries its events to the alert server through a gateway (chapter 8).</li>
+  </ul>
+</section>
+
+<!-- ================= 6 IMPLEMENTATION ================= -->
+<section class="opener"><div class="grain"></div><div class="smoke"></div><div class="flames"></div>
+  <div class="num">06</div>
+  <div class="ttl"><h1 data-short="6 · Implementation">Implementation</h1>
+  <div class="lead">One JSON file describes the building; scripts generate the IP plan, every Packet Tracer file and the 3D model from it.</div>
+  <ul class="inthis"><li><span>6.1</span>Single source of truth</li><li><span>6.2</span>Packet Tracer files</li><li><span>6.3</span>Build problems and fixes</li><li><span>6.4</span>The 3D model</li></ul></div>
+</section>
+
+<section>
+  <h2><span class="n">6.1</span>Single source of truth</h2>
+  <p>Placing 183 devices and hundreds of cables by hand in Packet Tracer, three times over for the as-is, draft and final files, would have been slow and error-prone. Instead, <code>w19-network.json</code> describes every device (name, Packet Tracer model, floor, position in metres, status, fire zone, VLAN), every link and the VLAN plan. Three scripts work from it:</p>
+  <table>
+    <thead><tr><th style="width:30%">Script</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>tools/w19_ipplan.py</code></td><td>Assigns every address, writes each device's configuration (SVIs, trunks, ACLs, DHCP pools, WLC, IoT rules) into the JSON, and writes <code>docs/IP_PLAN.md</code>.</td></tr>
+      <tr><td><code>tools/w19_sync.py</code></td><td><code>check</code> lists differences between the JSON, the 3D model and the .pkt; <code>pull</code> copies positions moved in the 3D editor back to the JSON; <code>build &lt;variant&gt;</code> writes a .pkt; <code>cables</code> reports copper run lengths.</td></tr>
+      <tr><td><code>tools/pkt_crypto.py</code></td><td>Reads and writes the Packet Tracer file format directly (Twofish/EAX encryption + compression), so .pkt files are generated, not clicked together.</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">6.2</span>Packet Tracer files</h2>
+  <table>
+    <thead><tr><th>File</th><th>Contents</th><th class="r">Devices</th><th>Used for</th></tr></thead>
+    <tbody>
+      <tr><td><code>W19-as-is.pkt</code></td><td>Today's network, flat VLAN, stand-alone detectors</td><td class="r">–</td><td>Baseline (chapter 3)</td></tr>
+      <tr><td><code>W19-final.pkt</code></td><td>The complete upgraded network</td><td class="r">183</td><td>Reference design, 3F link test</td></tr>
+      <tr><td><code>W19-demo-fire.pkt</code></td><td>Fire IoT only: server, six zone switches, 109 devices, fire sources S1–S5</td><td class="r">~125</td><td>Fire demo</td></tr>
+      <tr><td><code>W19-demo-wifi.pkt</code></td><td>WLC, 21 APs, 9 wireless clients</td><td class="r">–</td><td>WPA2 / DHCP demo</td></tr>
+      <tr><td><code>W19-demo-security.pkt</code></td><td>PCs, edge firewall, simulated Internet and portal</td><td class="r">–</td><td>Portal and firewall demo</td></tr>
+    </tbody>
+  </table>
+  <p>The full file opens slowly because of its 109 IoT devices, so the demo files each cut out only what one demonstration needs. All files target Packet Tracer 9.0.1. Their structure and configurations were checked by decoding the generated files; a run in the Packet Tracer GUI is the last step of the test plan (section 7.3).</p>
+  <div class="grid2 figrow">
+    <figure><img src="assets/img/pt-5-fire-before.jpg"><figcaption><b>Figure 6.1</b> Fire demo, 2F before the fire: detectors and sirens idle.</figcaption></figure>
+    <figure><img src="assets/img/pt-6-fire-after-all-sirens.jpg"><figcaption><b>Figure 6.2</b> After the S1 fire in office 221: every 2F siren is on (earlier S1 build, verified 22 Nov).</figcaption></figure>
+  </div>
+
+  <h2><span class="n">6.3</span>Build problems and fixes</h2>
+  <table>
+    <thead><tr><th style="width:27%">Problem</th><th>Cause</th><th style="width:33%">Fix</th></tr></thead>
+    <tbody>
+      <tr><td>3F links stayed down</td><td>Packet Tracer measures copper runs in the physical view. With floors drawn 79 m apart, closet-to-3F runs were 113–148 m, over the 100 m Ethernet limit.</td><td>Floors redrawn 56 m apart with the closet in the middle; longest run 84 m (<code>w19_sync.py cables</code>).</td></tr>
+      <tr><td>IoT registration failed for 222–232</td><td>Cloned devices shared serial numbers.</td><td>The build gives every device a unique serial.</td></tr>
+      <tr><td>Some sirens stayed silent</td><td>A detector reported its alarm once; if that packet was lost, the rule never fired.</td><td>Detector scripts patched to report on change and re-send the 0 → 1 edge every 5 s.</td></tr>
+      <tr><td>Full file very slow</td><td>~260 devices in the draft, 109 IoT scripts running.</td><td>Separate demo files; final file reduced to 183 devices.</td></tr>
+      <tr><td>No ASA template</td><td>Packet Tracer has no 5506-X template to generate from.</td><td>Edge firewall as an ACL + PAT on W19-R1.</td></tr>
+      <tr><td>Fire spreads to the whole floor</td><td>Packet Tracer keeps one smoke value per floor.</td><td>Accepted; room-to-room spread is shown in the 3D model instead.</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">6.4</span>The 3D model</h2>
+  <p>The browser-based 3D model (<code>index.html</code>, three.js) started as the survey tool and became the place where we test what Packet Tracer cannot show. It reads the same layout and network JSON, so every detector, siren and AP is in the same place as in Packet Tracer. Two features matter for the results:</p>
+  <ul class="clean">
+    <li><b>Fire drill</b> (<code>?fire=S1…S5</code>): smoke spreads through the real floor plan room by room, detectors trip at 40 %, a HUD shows the alarm path with IPs and ports, sirens pulse, people walk to the nearest safe stair and avoid smoke, and flashover is modelled at T+2:30.</li>
+    <li><b>Wi-Fi heat map</b> (<code>?wifi=asis|upgraded&amp;floor=N</code>): signal strength from every AP using a log-distance path-loss model with wall attenuation, on a 1 m grid, coloured against the −67 dBm target.</li>
+  </ul>
+  <figure class="mid"><img src="assets/img/3d-people-closeup.jpg"><figcaption><b>Figure 6.3</b> The 3D model during a drill: professors leave their offices, detectors (red lines) and sirens are shown in place.</figcaption></figure>
+</section>
+
+<!-- ================= 7 RESULTS ================= -->
+<section class="opener"><div class="grain"></div><div class="smoke"></div><div class="flames"></div>
+  <div class="num">07</div>
+  <div class="ttl"><h1 data-short="7 · Results">Experiments and results</h1>
+  <div class="lead">Five fire scenarios, a failure test, Wi-Fi coverage before and after, and the Packet Tracer test plan.</div>
+  <ul class="inthis"><li><span>7.1</span>Fire scenarios S1–S5</li><li><span>7.2</span>Wi-Fi coverage</li><li><span>7.3</span>Packet Tracer test plan</li></ul></div>
+</section>
+
+<section>
+  <h2><span class="n">7.1</span>Fire scenarios S1–S5</h2>
+  <p>We chose five scenarios that stress different parts of the design: a night fire in a professor's office (the baseline), a fire that blocks an escape route, a fire on another floor whose smoke rises, an outdoor fire, and a fire that destroys part of the network. Each was run in the 3D model and set up in <code>W19-demo-fire.pkt</code> with its own fire source.</p>
+  <table>
+    <thead><tr><th>#</th><th>Scenario</th><th>What it tests</th><th class="r">Detected</th><th class="r">Sirens</th><th class="r">All out by</th></tr></thead>
+    <tbody>
+      <tr><td>S1</td><td>Office 221 at night</td><td>Baseline: room rule + general alarm</td><td class="r">T+0:16</td><td class="r">+76 ms</td><td class="r">T+0:40</td></tr>
+      <tr><td>S2</td><td>Conference Room</td><td>East stairs blocked: people re-routed west</td><td class="r">T+0:16</td><td class="r">+76 ms</td><td class="r">T+1:00</td></tr>
+      <tr><td>S3</td><td>1F Start-up Hall</td><td>Smoke rises through the open hall to 2F</td><td class="r">T+0:11.8</td><td class="r">+76 ms</td><td class="r">T+1:13</td></tr>
+      <tr><td>S4</td><td>3F roof garden</td><td>Outdoor flame detection</td><td class="r">T+0:04.5</td><td class="r">+76 ms</td><td class="r">T+0:37</td></tr>
+      <tr><td>S5</td><td>Office 207, zone N switch destroyed</td><td>Failure: detection in the dead zone is lost</td><td class="r">zone lost</td><td class="r">+76 ms</td><td class="r">T+1:07</td></tr>
+    </tbody>
+  </table>
+  <div class="kpis">
+    <div class="kpi"><div class="v">5 / 5</div><div class="k">scenarios detected and evacuated before any route filled with smoke</div></div>
+    <div class="kpi"><div class="v">100 %</div><div class="k">of offices outside the fire zone alerted, in every scenario</div></div>
+    <div class="kpi"><div class="v">T+0:17</div><div class="k">building alarm in S5 with the zone-lost rule (T+1:52 without it)</div></div>
+    <div class="kpi"><div class="v">0 %</div><div class="k">maximum smoke on any evacuation route in S1 and S5</div></div>
+  </div>
+  <div class="grid2 figrow">
+    <figure><img src="assets/img/3d-S1-office221.jpg"><figcaption><b>Figure 7.1</b> S1: smoke in office 221; Smoke 221 trips at T+0:16 and the general rule alerts the building.</figcaption></figure>
+    <figure><img src="assets/img/3d-S2-conference-east-stairs.jpg"><figcaption><b>Figure 7.2</b> S2: the conference room fire blocks the east stairs; people take the west route.</figcaption></figure>
+    <figure><img src="assets/img/3d-S3-hall-1F.jpg"><figcaption><b>Figure 7.3</b> S3: Start-up Hall fire on 1F; the HALL rule also sounds the 2F north sirens.</figcaption></figure>
+    <figure><img src="assets/img/3d-S4-roof-garden.jpg"><figcaption><b>Figure 7.4</b> S4: roof-garden fire; outdoor flame detectors trip at T+0:04.5.</figcaption></figure>
+  </div>
+  <figure class="mid"><img src="assets/img/3d-S5-zoneN-lost.jpg"><figcaption><b>Figure 7.5</b> S5: the fire in office 207 cuts the zone N trunk at T+0:12. The server's zone-lost rule raises the building alarm at T+0:17, zones E, S, 3F, 1F-N and 1F-S sound, and all 11 people are out by T+1:07 with 0 % smoke on their routes.</figcaption></figure>
+  <div class="callout"><span class="lbl">Reading these numbers</span><p>The timings come from our 3D model: a simplified smoke-spread and walking model, not a certified fire simulation. They are useful for comparing scenarios and showing that the network adds only milliseconds. They do not predict how a real fire would behave. In Packet Tracer the same scenarios trip every detector on the fire's floor about 25–30 s after the fire starts, because Packet Tracer keeps one smoke value per floor.</p></div>
+
+  <h2><span class="n">7.2</span>Wi-Fi coverage</h2>
+  <p>Coverage is the share of room area with an estimated signal of −67 dBm or better, computed on a 1 m grid in the 3D model. "As-is" uses only APs whose position we recorded on site, so 1F counts as having none, although three APs were seen there.</p>
+  <table>
+    <thead><tr><th>Floor</th><th class="r">APs as-is</th><th class="r">APs upgraded</th><th class="r">Good signal as-is</th><th class="r">Good signal upgraded</th><th class="r">m² of rooms per AP</th></tr></thead>
+    <tbody>
+      <tr><td>1F</td><td class="r">0 recorded</td><td class="r">7</td><td class="r">0 %</td><td class="r"><b>99 %</b></td><td class="r">260</td></tr>
+      <tr><td>2F</td><td class="r">5</td><td class="r">8</td><td class="r">92 %</td><td class="r"><b>96 %</b></td><td class="r">201</td></tr>
+      <tr><td>3F</td><td class="r">0</td><td class="r">6</td><td class="r">1 %</td><td class="r"><b>100 %</b></td><td class="r">237</td></tr>
+    </tbody>
+  </table>
+  <div class="grid3 figrow">
+    <figure><img src="assets/img/wifi-asis-1F.jpg"><figcaption><b>Figure 7.6a</b> 1F as-is.</figcaption></figure>
+    <figure><img src="assets/img/wifi-asis-2F.jpg"><figcaption><b>7.6b</b> 2F as-is.</figcaption></figure>
+    <figure><img src="assets/img/wifi-asis-3F.jpg"><figcaption><b>7.6c</b> 3F as-is.</figcaption></figure>
+    <figure><img src="assets/img/wifi-upgraded-1F.jpg"><figcaption><b>Figure 7.7a</b> 1F upgraded, 7 APs.</figcaption></figure>
+    <figure><img src="assets/img/wifi-upgraded-2F.jpg"><figcaption><b>7.7b</b> 2F upgraded, 8 APs.</figcaption></figure>
+    <figure><img src="assets/img/wifi-upgraded-3F.jpg"><figcaption><b>7.7c</b> 3F upgraded, 6 APs.</figcaption></figure>
+  </div>
+  <p>The clearest single improvement is the corridor outside the TA office, which goes from about −76 dBm to −50 dBm. At those levels the estimated 802.11ac PHY rate rises from about 176 Mbps to about 1,201 Mbps. These are model estimates; a real site survey with a Wi-Fi analyser and iPerf is the first item in our future work.</p>
+
+  <h2><span class="n">7.3</span>Packet Tracer test plan</h2>
+  <p>The table below lists every test with its expected result. The 3D rows are measured in our model. The Packet Tracer rows use the generated files, whose configurations we checked by decoding them. Their "actual" column is filled in from the Packet Tracer run on the demo machine.</p>
+  <table>
+    <thead><tr><th style="width:19%">Test</th><th style="width:28%">Condition</th><th>Expected</th><th style="width:24%">Actual</th></tr></thead>
+    <tbody>
+      <tr><td>Fire S1–S5 <span class="tag">3D</span></td><td>Smoke source in 5 locations</td><td>Detected, sirens on, everyone out</td><td class="ok">5/5 · ≤ T+0:16 · +76 ms</td></tr>
+      <tr><td>Offices alerted <span class="tag">3D</span></td><td>Outside the fire zone, S1–S5</td><td>100 % alerted</td><td class="ok">100 % in all 5</td></tr>
+      <tr><td>S5 zone lost <span class="tag">3D</span></td><td>Zone N switch destroyed</td><td>Building alarm still raised</td><td class="ok">T+0:17 (T+1:52 without rule)</td></tr>
+      <tr><td>Wi-Fi coverage <span class="tag">3D</span></td><td>≥ −67 dBm, 21 APs</td><td>Every floor covered</td><td class="ok">99 / 96 / 100 %</td></tr>
+      <tr><td>DHCP <span class="tag">PT</span></td><td>Wired PC + Wi-Fi client boot</td><td>10.19.x.x lease from W19-SRV</td><td class="pend">from PT run</td></tr>
+      <tr><td>WPA2 join <span class="tag">PT</span></td><td>Right PSK / wrong PSK</td><td>Joins / refused, no address</td><td class="pend">from PT run</td></tr>
+      <tr><td>Portal <span class="tag">PT</span></td><td>http://www.flameguard.w19</td><td>Portal page loads</td><td class="pend">from PT run</td></tr>
+      <tr><td>Edge firewall <span class="tag">PT</span></td><td>http://tiktok.com</td><td>Request times out (blocked)</td><td class="pend">from PT run</td></tr>
+      <tr><td>Sirens S1–S5 <span class="tag">PT</span></td><td>W19-demo-fire.pkt</td><td>Rule-matched sirens sound</td><td class="pend">from PT run</td></tr>
+      <tr><td>S5 recovery <span class="tag">PT</span></td><td><code>shutdown</code> Gi1/0/12, then <code>no shutdown</code></td><td>Other zones alerted; zone N restored</td><td class="pend">from PT run</td></tr>
+      <tr><td>3F links <span class="tag">PT</span></td><td>W19-final.pkt, copper ≤ 84 m</td><td>All 3F links up</td><td class="pend">from PT run</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= 8 COST ================= -->
+<!--COST-->
+
+<!-- ================= 9 DISCUSSION ================= -->
+<section class="opener"><div class="grain"></div><div class="smoke"></div><div class="flames"></div>
+  <div class="num">09</div>
+  <div class="ttl"><h1 data-short="9 · Discussion">Discussion</h1>
+  <div class="lead">The choices we made, the alternatives we turned down, and the honest limits of what we built.</div>
+  <ul class="inthis"><li><span>9.1</span>Design decisions</li><li><span>9.2</span>Limitations</li><li><span>9.3</span>Lessons learned</li></ul></div>
+</section>
+
+<section>
+  <h2><span class="n">9.1</span>Design decisions and alternatives</h2>
+  <table>
+    <thead><tr><th style="width:18%">Decision</th><th>Why</th><th style="width:30%">Alternative we rejected</th></tr></thead>
+    <tbody>
+      <tr><td><b>Collapsed core</b></td><td>One building with a few hundred users does not need a separate distribution layer. SVIs on one core route every VLAN at wire speed.</td><td>Three-tier core / distribution / access: more hardware, no benefit at this size.</td></tr>
+      <tr><td><b>Wired fire devices</b></td><td>Alarms must not depend on radio conditions or a shared Wi-Fi key. PoE also powers the devices from a UPS-backed switch.</td><td>An IoT SSID over Wi-Fi: cheaper cabling, weaker for life safety.</td></tr>
+      <tr><td><b>Six fire zones</b></td><td>One failed switch or burned cable takes out one zone, not the building (proved in S5).</td><td>One fire switch per floor: fewer devices, a larger blast radius.</td></tr>
+      <tr><td><b>GENERAL rule</b></td><td>Any zone can alert the whole building, so offices outside the fire are warned within milliseconds.</td><td>Room-only rules: a professor two rooms away would not be warned.</td></tr>
+      <tr><td><b>Central WLC + AP groups</b></td><td>One place for SSIDs and security; one student SSID with a VLAN per floor.</td><td>Autonomous APs configured one by one.</td></tr>
+      <tr><td><b>Static fire IPs</b></td><td>ACLs and server rules always match; no dependency on DHCP.</td><td>DHCP reservations for fire devices.</td></tr>
+      <tr><td><b>Edge ACL + PAT</b></td><td>Works in Packet Tracer and costs nothing. In the purchased build it becomes a Secure Firewall 1120.</td><td>An ASA 5506-X: no template in Packet Tracer, end-of-sale in reality.</td></tr>
+      <tr><td><b>Generated .pkt files</b></td><td>183 devices, hundreds of links and configurations stay consistent with the IP plan and the 3D model.</td><td>Building every file by hand in the GUI.</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">9.2</span>Limitations</h2>
+  <div class="two">
+    <div>
+      <h3>What we could not do</h3>
+      <ul class="clean">
+        <li><b>No network-closet access.</b> The router, core and closet switches are assumptions.</li>
+        <li><b>No measured speed or signal.</b> All Wi-Fi figures are model estimates.</li>
+        <li><b>Real models replaced by Packet Tracer stand-ins.</b> 3650, WLC-3504 and LAP-PT instead of Catalyst 9000, 9800 and Wi-Fi 6E.</li>
+        <li><b>QoS only partly supported</b> by the Packet Tracer 3650.</li>
+        <li><b>No fire panel in Packet Tracer:</b> the IoT server stands in for the panel and gateway.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Limits of the simulations</h3>
+      <ul class="clean">
+        <li><b>One smoke value per floor in Packet Tracer:</b> no room-to-room spread, so a 2F fire trips every 2F detector.</li>
+        <li><b>No throughput measurement</b> in Packet Tracer.</li>
+        <li><b>The 3D smoke and walking model is simplified</b> and is not a certified fire model.</li>
+        <li><b>The full file is slow</b> (183 devices, 109 IoT scripts); demos use cut-down files.</li>
+        <li><b>The fire network is a single core:</b> a core failure would cut every zone (the ideal build fixes this with a pair).</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2><span class="n">9.3</span>Lessons learned</h2>
+  <ul class="clean">
+    <li><b>Generate, don't click.</b> Writing the network as data and generating the .pkt files paid for itself the first time the floor plan changed: the 3F cable-length problem was fixed by moving floors in one place and rebuilding.</li>
+    <li><b>Simulators have physics.</b> Packet Tracer measures cable lengths and shares smoke per floor. Both caused bugs that looked like configuration errors.</li>
+    <li><b>Design for the failure, not only the fire.</b> The S5 scenario changed our rule design: we added the GENERAL rules and the zone-lost alarm after asking "what if the fire destroys the switch first?".</li>
+    <li><b>Be clear about evidence.</b> We label every number as measured, modelled or pending, and keep an explicit list of what we could not verify.</li>
+  </ul>
+</section>
+
+<!-- ================= 10 CONCLUSION ================= -->
+<section class="opener"><div class="grain"></div><div class="smoke"></div><div class="flames"></div>
+  <div class="num">10</div>
+  <div class="ttl"><h1 data-short="10 · Conclusion">Conclusion and future work</h1>
+  <div class="lead">What we delivered against each objective, and the next steps that would turn the design into a building that is actually safer.</div>
+  <ul class="inthis"><li><span>10.1</span>Objectives and status</li><li><span>10.2</span>From proposal to product</li><li><span>10.3</span>Future work</li></ul></div>
+</section>
+
+<section>
+  <h2><span class="n">10.1</span>Objectives and status</h2>
+  <table>
+    <thead><tr><th style="width:8%">#</th><th>Objective</th><th style="width:16%">Status</th><th style="width:38%">Evidence</th></tr></thead>
+    <tbody>
+      <tr><td>O1</td><td>Survey W19</td><td class="part">Partly met</td><td>1F/2F mapped, as-is .pkt and 3D model; closet and speed tests not possible</td></tr>
+      <tr><td>O2</td><td>Redesign the network</td><td class="ok">Met</td><td><code>W19-final.pkt</code>, IP plan, design in chapter 4</td></tr>
+      <tr><td>O3</td><td>Detector + siren in every office, networked</td><td class="ok">Met</td><td>109 devices, 83 rules, S1–S5 (chapter 7)</td></tr>
+      <tr><td>O4</td><td>Wi-Fi on every floor, WPA2</td><td class="ok">Met (estimated)</td><td>99 / 96 / 100 % good signal; 2 WPA2 SSIDs</td></tr>
+      <tr><td>O5</td><td>Cost estimate</td><td class="ok">Met</td><td>Two builds with verified prices, USD and KRW (chapter 8)</td></tr>
+      <tr><td>O6</td><td>Present and demonstrate</td><td class="part">In progress</td><td>Demo files ready; Packet Tracer run and presentation on 9 Dec</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">10.2</span>From proposal to product</h2>
+  <table>
+    <thead><tr><th style="width:24%">Proposal (11 Nov)</th><th>Final result (Dec)</th></tr></thead>
+    <tbody>
+      <tr><td>Detector and siren in each professor's office</td><td>109 networked devices across all three floors, including 1F rooms, 3F and the roof garden</td></tr>
+      <tr><td>Fire VLAN</td><td>VLAN 40 with FIRE-IN/FIRE-OUT ACLs, DSCP EF marking and six zone switches</td></tr>
+      <tr><td>Alarm when a detector trips</td><td>83 rules (ROOM, GENERAL, FLOOR, HALL) and a zone-lost alarm; failure scenario S5</td></tr>
+      <tr><td>Better Wi-Fi</td><td>WLC with 21 APs, 2 WPA2 SSIDs, floor AP groups, coverage maps</td></tr>
+      <tr><td>Packet Tracer topology</td><td>Generated final file plus three demo files, all from one JSON</td></tr>
+      <tr><td>Cost estimate</td><td>Two complete builds with verified prices, VAT and exchange rate</td></tr>
+      <tr><td>–</td><td>Added during the project: 3D fire drill and Wi-Fi heat map, web portal, edge firewall</td></tr>
+    </tbody>
+  </table>
+
+  <h2><span class="n">10.3</span>Future work</h2>
+  <table>
+    <thead><tr><th style="width:36%">Next step</th><th>How we would verify it</th></tr></thead>
+    <tbody>
+      <tr><td>Real Wi-Fi survey and iPerf tests</td><td>Measured RSSI and throughput per room, compared with the model</td></tr>
+      <tr><td>Secure Firewall 1120 with URL filtering and IPS</td><td>Blocked-site and intrusion tests by name, not by IP</td></tr>
+      <tr><td>Second core / second uplink for fire zones</td><td>Repeat S5 with the core link down</td></tr>
+      <tr><td>UPS and PoE power-loss test</td><td>Cut mains power; alarms must still sound</td></tr>
+      <tr><td>Fire-panel integration through a BACnet/IP gateway</td><td>A panel alarm reaches the alert server and sounds remote zones</td></tr>
+      <tr><td>Closet survey with facilities staff</td><td>Replace the assumed closet devices with what is really there</td></tr>
+    </tbody>
+  </table>
+  <div class="callout dark"><span class="lbl">Conclusion</span><p>The project set out to make sure a professor working alone in W19 hears about a fire wherever it starts. The redesigned network separates traffic by role, brings Wi-Fi to every floor and puts every detector and siren on a protected, prioritised VLAN. In our model a fire anywhere in the building reaches every other office in well under a second after detection, even when the fire destroys part of the network. What remains is to measure the real building and run the demo files live, and in the real build to keep a certified fire panel at the centre of the system.</p></div>
+</section>
+
+<!-- ================= REFERENCES ================= -->
+<section class="section">
+  <h2 style="string-set: chapter 'References'">References</h2>
+  <ol style="padding-left:6mm; font-size:9pt; line-height:1.6">
+    <li>Cisco Systems, <i>Campus LAN and Wireless LAN Solution Design Guide</i>, Cisco Validated Design.</li>
+    <li>Cisco Systems, <i>Cisco Catalyst 8300 Series Edge Platforms Software Configuration Guide</i>, IOS XE 17.</li>
+    <li>Cisco Systems, <i>Cisco Catalyst 9800 Series Wireless Controller Software Configuration Guide</i>.</li>
+    <li>National Fire Protection Association, <i>NFPA 72: National Fire Alarm and Signaling Code</i>.</li>
+    <li>I. Shemsi, "Boosting Campus Network Design Using Cisco Packet Tracer," 2017.</li>
+    <li>Cisco Networking Academy, <i>Getting Started with Cisco Packet Tracer</i>.</li>
+    <li>Cisco Systems, End-of-Sale and End-of-Life announcements for the ISR 4331, Catalyst 3650, 3504 Wireless Controller and Aironet 3800/1560 series.</li>
+    <li>Reseller and manufacturer listings used for prices: see the source column in chapter 8 and the price-source list on the team's Notion cost page.</li>
+    <li>Team Flame Guard, project repository: <a href="https://github.com/Pushkaltoocool/FlameGuard">github.com/Pushkaltoocool/FlameGuard</a> (IP plan, demo guide, generator scripts, Packet Tracer files, 3D model).</li>
+  </ol>
+
+  <h2 style="margin-top:10mm"><span class="n">A</span>Appendix: how to rebuild and run everything</h2>
+  <table>
+    <thead><tr><th style="width:44%">Command / action</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>python tools/w19_ipplan.py</code></td><td>Recomputes every address, configuration and fire rule; rewrites <code>docs/IP_PLAN.md</code></td></tr>
+      <tr><td><code>FG_SKIP_3D=1 python tools/w19_sync.py build final</code></td><td>Writes <code>W19-final.pkt</code> (also <code>demo-fire</code>, <code>demo-wifi</code>, <code>demo-security</code>, <code>as-is</code>)</td></tr>
+      <tr><td><code>python tools/w19_sync.py check</code></td><td>Lists every difference between the JSON, the 3D model and the .pkt</td></tr>
+      <tr><td><code>python tools/w19_sync.py cables</code></td><td>Reports copper run lengths (all ≤ 84 m)</td></tr>
+      <tr><td>Open <code>index.html?fire=S1</code> … <code>S5</code></td><td>3D fire drill for each scenario</td></tr>
+      <tr><td>Open <code>index.html?wifi=upgraded&amp;floor=1</code></td><td>Wi-Fi heat map (use <code>asis</code> for today)</td></tr>
+      <tr><td><code>W19-demo-fire.pkt</code>: Physical › 2F › Alt-click <i>FIRE S1</i></td><td>Fire demo in Packet Tracer (steps in <code>docs/DEMO_GUIDE.md</code>)</td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:8pt; color:var(--muted); margin-top:6mm">Close Packet Tracer before running a build, and do not save over a generated file from an old Packet Tracer window. Cover and chapter art adapted from the team's presentation template (Slidesgo, Freepik).</p>
+</section>
+
+</body>
+</html>
