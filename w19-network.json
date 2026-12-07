@@ -10768,9 +10768,9 @@
     25,
     470
    ],
-   "x": 44.7,
-   "z": 6.5,
-   "notes": "Existing AP with a small ceiling hub next to it. Position not recorded on site; placed in the north corridor below 2F AP 4280 and 02F_HUB_B (same cable riser)."
+   "x": 29.0,
+   "z": 9.2,
+   "notes": "Existing AP with a small ceiling hub next to it. Position confirmed on site: north corridor, outside room 102."
   },
   {
    "name": "1F AP (IMG_0282)",
@@ -10783,9 +10783,9 @@
     95,
     555
    ],
-   "x": 16.0,
-   "z": 9.8,
-   "notes": "Existing AP. Position not recorded on site; placed in front of the toilets, below 2F AP 2860."
+   "x": 11.7,
+   "z": 40.5,
+   "notes": "Existing AP. Position confirmed on site: next to the south-west staircase."
   },
   {
    "name": "1F AP (IMG_0285)",
@@ -10799,8 +10799,8 @@
     470
    ],
    "x": 29.9,
-   "z": 47.4,
-   "notes": "Existing AP next to a small ceiling hub. Position not recorded on site; placed in the south corridor below 2F AP 33D8 and 02F_HUB_A (same cable riser)."
+   "z": 44.7,
+   "notes": "Existing AP next to a small ceiling hub. Position confirmed on site: south corridor, opposite the corridor of room 101."
   },
   {
    "name": "PC 101 Online lecture (22)",
@@ -34571,9 +34571,9 @@
     "aps": 3,
     "area": 1821,
     "per_ap": 607,
-    "far_pct": 45.4,
-    "worst_m": 31.0,
-    "worst_room": "Start-up Hall"
+    "far_pct": 52.4,
+    "worst_m": 29.8,
+    "worst_room": "101 Online lecture room"
    },
    "2": {
     "aps": 5,
