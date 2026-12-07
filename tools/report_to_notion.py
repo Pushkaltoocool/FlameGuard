@@ -51,7 +51,11 @@ def cell(el):
 def table(t):
     rows = []
     for tr in t.find_all('tr'):
-        rows.append([cell(c) for c in tr.find_all(['th', 'td'])])
+        r = []
+        for c in tr.find_all(['th', 'td']):
+            r.append(cell(c))
+            r += [' '] * (int(c.get('colspan', 1)) - 1)
+        rows.append(r)
     if not rows:
         return ''
     n = max(len(r) for r in rows)
