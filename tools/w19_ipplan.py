@@ -501,6 +501,12 @@ def main():
                 role = port_role(nm, p, o)
                 if role == 'trunk':
                     ios += trunk(p, 'uplink to ' + o, l2_encap)
+                elif devs[o]['kind'] == 'ap':
+                    # PT lightweight APs put client frames on the wire tagged with the WLAN's VLAN, so the AP port
+                    # is a trunk: native 99 = AP management/CAPWAP (untagged), Wi-Fi client VLANs tagged
+                    sw_vlans.update(wifi_vlans)
+                    ios += trunk(p, o + ' (AP: native 99 = mgmt, tagged Wi-Fi VLANs)', l2_encap, native=99,
+                                 allowed=wifi_vlans + [99])
                 elif role:
                     sw_vlans.add(role)
                     ios += access(p, o, role)

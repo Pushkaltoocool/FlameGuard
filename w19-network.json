@@ -9160,22 +9160,25 @@
       "spanning-tree mode rapid-pvst",
       "!",
       "interface FastEthernet0/3",
-      " description AP 1F 101",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 101 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/4",
-      " description AP 1F 102",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 102 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/5",
-      " description AP 1F 104",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 104 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet0/1",
       " description uplink to W19-CORE",
@@ -9204,6 +9207,26 @@
       "end"
      ],
      "vlans": [
+      [
+       30,
+       "WIFI-STAFF"
+      ],
+      [
+       32,
+       "WIFI-STU-A"
+      ],
+      [
+       34,
+       "WIFI-STU-B"
+      ],
+      [
+       36,
+       "WIFI-STU-C"
+      ],
+      [
+       38,
+       "WIFI-STU-D"
+      ],
       [
        99,
        "MGMT"
@@ -9229,22 +9252,25 @@
       "spanning-tree mode rapid-pvst",
       "!",
       "interface FastEthernet0/3",
-      " description AP 1F 101",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 101 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/4",
-      " description AP 1F 102",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 102 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/5",
-      " description AP 1F 104",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 104 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet0/1",
       " description uplink to W19-CORE",
@@ -9273,6 +9299,26 @@
       "end"
      ],
      "vlans": [
+      [
+       30,
+       "WIFI-STAFF"
+      ],
+      [
+       32,
+       "WIFI-STU-A"
+      ],
+      [
+       34,
+       "WIFI-STU-B"
+      ],
+      [
+       36,
+       "WIFI-STU-C"
+      ],
+      [
+       38,
+       "WIFI-STU-D"
+      ],
       [
        99,
        "MGMT"
@@ -9370,28 +9416,32 @@
       "spanning-tree mode rapid-pvst",
       "!",
       "interface FastEthernet0/2",
-      " description AP 1F 108",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 108 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/3",
-      " description AP 1F 111",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 111 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/4",
-      " description AP 1F 112",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 112 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/5",
-      " description AP 1F Hall",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F Hall (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet0/1",
       " description uplink to W19-CORE",
@@ -9420,6 +9470,26 @@
       "end"
      ],
      "vlans": [
+      [
+       30,
+       "WIFI-STAFF"
+      ],
+      [
+       32,
+       "WIFI-STU-A"
+      ],
+      [
+       34,
+       "WIFI-STU-B"
+      ],
+      [
+       36,
+       "WIFI-STU-C"
+      ],
+      [
+       38,
+       "WIFI-STU-D"
+      ],
       [
        99,
        "MGMT"
@@ -9445,28 +9515,32 @@
       "spanning-tree mode rapid-pvst",
       "!",
       "interface FastEthernet0/2",
-      " description AP 1F 108",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 108 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/3",
-      " description AP 1F 111",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 111 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/4",
-      " description AP 1F 112",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F 112 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/5",
-      " description AP 1F Hall",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 1F Hall (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet0/1",
       " description uplink to W19-CORE",
@@ -9495,6 +9569,26 @@
       "end"
      ],
      "vlans": [
+      [
+       30,
+       "WIFI-STAFF"
+      ],
+      [
+       32,
+       "WIFI-STU-A"
+      ],
+      [
+       34,
+       "WIFI-STU-B"
+      ],
+      [
+       36,
+       "WIFI-STU-C"
+      ],
+      [
+       38,
+       "WIFI-STU-D"
+      ],
       [
        99,
        "MGMT"
@@ -9852,34 +9946,39 @@
       "spanning-tree mode rapid-pvst",
       "!",
       "interface FastEthernet0/1",
-      " description WSU_W19_2F_4280",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description WSU_W19_2F_4280 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/2",
-      " description WSU_W19_2F_2860",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description WSU_W19_2F_2860 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/4",
-      " description AP 2F East (218)",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 2F East (218) (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/5",
-      " description AP 2F West (201)",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 2F West (201) (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/6",
-      " description AP 2F North-Mid",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 2F North-Mid (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet0/1",
       " description uplink to W19-CORE",
@@ -9908,6 +10007,26 @@
       "end"
      ],
      "vlans": [
+      [
+       30,
+       "WIFI-STAFF"
+      ],
+      [
+       32,
+       "WIFI-STU-A"
+      ],
+      [
+       34,
+       "WIFI-STU-B"
+      ],
+      [
+       36,
+       "WIFI-STU-C"
+      ],
+      [
+       38,
+       "WIFI-STU-D"
+      ],
       [
        99,
        "MGMT"
@@ -9933,34 +10052,39 @@
       "spanning-tree mode rapid-pvst",
       "!",
       "interface FastEthernet0/1",
-      " description WSU_W19_2F_4280",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description WSU_W19_2F_4280 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/2",
-      " description WSU_W19_2F_2860",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description WSU_W19_2F_2860 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/4",
-      " description AP 2F East (218)",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 2F East (218) (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/5",
-      " description AP 2F West (201)",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 2F West (201) (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/6",
-      " description AP 2F North-Mid",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 2F North-Mid (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet0/1",
       " description uplink to W19-CORE",
@@ -9989,6 +10113,26 @@
       "end"
      ],
      "vlans": [
+      [
+       30,
+       "WIFI-STAFF"
+      ],
+      [
+       32,
+       "WIFI-STU-A"
+      ],
+      [
+       34,
+       "WIFI-STU-B"
+      ],
+      [
+       36,
+       "WIFI-STU-C"
+      ],
+      [
+       38,
+       "WIFI-STU-D"
+      ],
       [
        99,
        "MGMT"
@@ -10105,22 +10249,25 @@
       "spanning-tree mode rapid-pvst",
       "!",
       "interface FastEthernet0/1",
-      " description WSU_W19_2F_33D8",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description WSU_W19_2F_33D8 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/2",
-      " description WSU_W19_2F_3330W",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description WSU_W19_2F_3330W (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/3",
-      " description WSU_W19_2F_30E8",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description WSU_W19_2F_30E8 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet0/1",
       " description uplink to W19-CORE",
@@ -10149,6 +10296,26 @@
       "end"
      ],
      "vlans": [
+      [
+       30,
+       "WIFI-STAFF"
+      ],
+      [
+       32,
+       "WIFI-STU-A"
+      ],
+      [
+       34,
+       "WIFI-STU-B"
+      ],
+      [
+       36,
+       "WIFI-STU-C"
+      ],
+      [
+       38,
+       "WIFI-STU-D"
+      ],
       [
        99,
        "MGMT"
@@ -10174,22 +10341,25 @@
       "spanning-tree mode rapid-pvst",
       "!",
       "interface FastEthernet0/1",
-      " description WSU_W19_2F_33D8",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description WSU_W19_2F_33D8 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/2",
-      " description WSU_W19_2F_3330W",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description WSU_W19_2F_3330W (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface FastEthernet0/3",
-      " description WSU_W19_2F_30E8",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description WSU_W19_2F_30E8 (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk encapsulation dot1q",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet0/1",
       " description uplink to W19-CORE",
@@ -10218,6 +10388,26 @@
       "end"
      ],
      "vlans": [
+      [
+       30,
+       "WIFI-STAFF"
+      ],
+      [
+       32,
+       "WIFI-STU-A"
+      ],
+      [
+       34,
+       "WIFI-STU-B"
+      ],
+      [
+       36,
+       "WIFI-STU-C"
+      ],
+      [
+       38,
+       "WIFI-STU-D"
+      ],
       [
        99,
        "MGMT"
@@ -19928,40 +20118,40 @@
       "spanning-tree mode rapid-pvst",
       "!",
       "interface GigabitEthernet1/0/1",
-      " description AP 3F Playground W",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Playground W (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/0/2",
-      " description AP 3F Playground C",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Playground C (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/0/3",
-      " description AP 3F Playground E",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Playground E (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/0/4",
-      " description AP 3F Studio",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Studio (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/0/5",
-      " description AP 3F Roof W",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Roof W (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/0/6",
-      " description AP 3F Roof E",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Roof E (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/1/1",
       " description uplink to W19-CORE",
@@ -19989,6 +20179,26 @@
       "end"
      ],
      "vlans": [
+      [
+       30,
+       "WIFI-STAFF"
+      ],
+      [
+       32,
+       "WIFI-STU-A"
+      ],
+      [
+       34,
+       "WIFI-STU-B"
+      ],
+      [
+       36,
+       "WIFI-STU-C"
+      ],
+      [
+       38,
+       "WIFI-STU-D"
+      ],
       [
        99,
        "MGMT"
@@ -20014,40 +20224,40 @@
       "spanning-tree mode rapid-pvst",
       "!",
       "interface GigabitEthernet1/0/1",
-      " description AP 3F Playground W",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Playground W (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/0/2",
-      " description AP 3F Playground C",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Playground C (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/0/3",
-      " description AP 3F Playground E",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Playground E (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/0/4",
-      " description AP 3F Studio",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Studio (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/0/5",
-      " description AP 3F Roof W",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Roof W (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/0/6",
-      " description AP 3F Roof E",
-      " switchport mode access",
-      " switchport access vlan 99",
-      " spanning-tree portfast",
+      " description AP 3F Roof E (AP: native 99 = mgmt, tagged Wi-Fi VLANs)",
+      " switchport trunk native vlan 99",
+      " switchport trunk allowed vlan 30,32,34,36,38,99",
+      " switchport mode trunk",
       "!",
       "interface GigabitEthernet1/1/1",
       " description uplink to W19-CORE",
@@ -20075,6 +20285,26 @@
       "end"
      ],
      "vlans": [
+      [
+       30,
+       "WIFI-STAFF"
+      ],
+      [
+       32,
+       "WIFI-STU-A"
+      ],
+      [
+       34,
+       "WIFI-STU-B"
+      ],
+      [
+       36,
+       "WIFI-STU-C"
+      ],
+      [
+       38,
+       "WIFI-STU-D"
+      ],
       [
        99,
        "MGMT"
