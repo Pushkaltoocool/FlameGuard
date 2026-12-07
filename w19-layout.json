@@ -289,14 +289,14 @@
     "id": "d81",
     "t": "ap",
     "f": 1,
-    "x": 0,
-    "z": 0,
+    "x": 44.7,
+    "z": 6.5,
     "label": "",
     "count": 1,
     "status": "unverified",
     "notes": "Cisco AP + small hub with antenna on ceiling. Location not recorded – place it.",
     "photo": "IMG_0275",
-    "placed": false
+    "placed": true
    },
    {
     "id": "d82",
@@ -315,27 +315,27 @@
     "id": "d83",
     "t": "ap",
     "f": 1,
-    "x": 0,
-    "z": 0,
+    "x": 16.0,
+    "z": 9.8,
     "label": "",
     "count": 1,
     "status": "unverified",
     "notes": "Cisco AP. Location not recorded – place it.",
     "photo": "IMG_0282",
-    "placed": false
+    "placed": true
    },
    {
     "id": "d84",
     "t": "ap",
     "f": 1,
-    "x": 0,
-    "z": 0,
+    "x": 29.9,
+    "z": 47.4,
     "label": "",
     "count": 1,
     "status": "unverified",
     "notes": "Cisco AP next to small hub. Location not recorded – place it.",
     "photo": "IMG_0285",
-    "placed": false
+    "placed": true
    },
    {
     "id": "d85",

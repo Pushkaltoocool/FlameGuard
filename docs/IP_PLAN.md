@@ -117,11 +117,11 @@ Students see one SSID, `W19-STUDENT`, everywhere; the AP group of each floor map
 
 | Floor | APs before | far before | APs final | m² per AP | far final | worst spot final |
 |---|---|---|---|---|---|---|
-| 1F | 0 | 100 % | 7 | 260 | 0.3 % | 15.9 m (Courtyard stairs (north)) |
+| 1F | 3 | 45.4 % | 7 | 260 | 0.3 % | 15.9 m (Courtyard stairs (north)) |
 | 2F | 5 | 11.4 % | 8 | 201 | 0.6 % | 16.4 m (Elevator, WC) |
 | 3F | 0 | 100 % | 6 | 237 | 0.0 % | 14.0 m (3F lobby (elevator)) |
 
-"Before" counts only the APs whose position was recorded on site (1F: none recorded, 3F: none exist). The final design leaves out the 5 existing APs without a recorded position (3 on 1F, 2 on 2F) and adds planned APs instead, so every floor ends up at a similar density (~200-260 m² of rooms per AP).
+"Before" counts the existing APs (1F: the 3 existing APs, placed below the matching 2F APs on the same cable risers; 3F: none exist). The final design replaces the 3 existing 1F APs and the 2 unmapped 2F APs with planned APs, so every floor ends up at a similar density (~200-260 m² of rooms per AP).
 
 ## 6. Fire devices (VLAN 40, static)
 

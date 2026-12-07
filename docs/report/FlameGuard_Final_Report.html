@@ -564,11 +564,11 @@ figcaption b { color: var(--flame); font-weight: 800; }
   <div class="callout"><span class="lbl">Reading these numbers</span><p>The timings come from our 3D model: a simplified smoke-spread and walking model, not a certified fire simulation. They are useful for comparing scenarios and showing that the network adds only milliseconds. They do not predict how a real fire would behave. In Packet Tracer the same scenarios trip every detector on the fire's floor about 25–30 s after the fire starts, because Packet Tracer keeps one smoke value per floor.</p></div>
 
   <h2><span class="n">7.2</span>Wi-Fi coverage</h2>
-  <p>Coverage is the share of room area with an estimated signal of −67 dBm or better, computed on a 1 m grid in the 3D model. "As-is" uses only APs whose position we recorded on site, so 1F counts as having none, although three APs were seen there.</p>
+  <p>Coverage is the share of room area with an estimated signal of −67 dBm or better, computed on a 1 m grid in the 3D model. "As-is" uses the existing APs: on 2F at their recorded positions, on 1F the three existing APs below the matching 2F APs, on the same cable risers.</p>
   <table>
     <thead><tr><th>Floor</th><th class="r">APs as-is</th><th class="r">APs upgraded</th><th class="r">Good signal as-is</th><th class="r">Good signal upgraded</th><th class="r">m² of rooms per AP</th></tr></thead>
     <tbody>
-      <tr><td>1F</td><td class="r">0 recorded</td><td class="r">7</td><td class="r">0 %</td><td class="r"><b>99 %</b></td><td class="r">260</td></tr>
+      <tr><td>1F</td><td class="r">3</td><td class="r">7</td><td class="r">67 %</td><td class="r"><b>99 %</b></td><td class="r">260</td></tr>
       <tr><td>2F</td><td class="r">5</td><td class="r">8</td><td class="r">92 %</td><td class="r"><b>96 %</b></td><td class="r">201</td></tr>
       <tr><td>3F</td><td class="r">0</td><td class="r">6</td><td class="r">1 %</td><td class="r"><b>100 %</b></td><td class="r">237</td></tr>
     </tbody>

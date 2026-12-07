@@ -794,8 +794,8 @@ def write_doc(plan, vlans, net):
         b, c = plan['coverage_before'][f], plan['coverage'][f]
         L.append('| %dF | %d | %s %% | %d | %d | %s %% | %.1f m (%s) |' % (f, b['aps'], b['far_pct'] if b['aps'] else '100', c['aps'],
                                                                      c['per_ap'], c['far_pct'], c['worst_m'], c['worst_room']))
-    L += ['', '"Before" counts only the APs whose position was recorded on site (1F: none recorded, 3F: none exist). The final design '
-          'leaves out the 5 existing APs without a recorded position (3 on 1F, 2 on 2F) and adds planned APs instead, so every '
+    L += ['', '"Before" counts the existing APs (1F: the 3 existing APs, placed below the matching 2F APs on the same cable risers; '
+          '3F: none exist). The final design replaces the 3 existing 1F APs and the 2 unmapped 2F APs with planned APs, so every '
           'floor ends up at a similar density (~200-260 m² of rooms per AP).', '',
           '## 6. Fire devices (VLAN 40, static)', '',
           'Rule of thumb on 2F: **Smoke 2xx = 10.19.40.1xx, Siren 2xx = 10.19.40.2xx** (Conference Room uses the free number 19, '
