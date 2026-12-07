@@ -520,6 +520,7 @@ def main():
                                'gw': str(n.network_address + 1)})
             cfg = {'wlc': {'hostname': 'W19-WLC', 'mgmt': {'ip': WLC_IP, 'mask': '255.255.255.0', 'gw': '10.19.99.1'},
                            'interfaces': ifaces, 'admin': list(WLC_ADMIN), 'ap_groups': groups,
+                           'dhcp_server': DHCP_SRV,
                            'wlans': [{'id': i, 'name': n, 'ssid': s, 'psk': PSK[s], 'interface': ifc, 'vlan': v}
                                      for i, n, s, ifc, v in WLANS]}}
             plan['wifi'] = {'wlc': WLC_IP, 'interfaces': ifaces, 'wlans': cfg['wlc']['wlans'], 'groups': groups}

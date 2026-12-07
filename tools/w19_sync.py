@@ -848,7 +848,7 @@ def _lap(e, c):
             _sub(port, 'CHANNEL', str(c['channel']))
 
 
-def _set_port_ip(p, ip, mask, gw):
+def _set_port_ip(p, ip, mask, gw, dhcp='0.0.0.0'):
     for tag, val in (('IP', ip), ('SUBNET', mask), ('PORT_GATEWAY', gw), ('PORT_DHCP_ENABLE', 'false')):
         _sub(p, tag, val)
     if p.find('DHCP_SERVER_IP') is None:                         # keep Packet Tracer's element order: before NAME
@@ -856,7 +856,7 @@ def _set_port_ip(p, ip, mask, gw):
         kids = list(p)
         idx = next((i for i, k in enumerate(kids) if k.tag in ('NAME', 'MANAGEMENT_INTERFACE')), len(kids))
         p.insert(idx, el)
-    p.find('DHCP_SERVER_IP').text = '0.0.0.0'
+    p.find('DHCP_SERVER_IP').text = dhcp
 
 
 def _wlc(e, c, pt):
@@ -886,7 +886,9 @@ def _wlc(e, c, pt):
         for tag in ('MACADDRESS', 'BIA'):
             _sub(p, tag, mac)
         _sub(p, 'IPV6_DEFAULT_LINK_LOCAL', _ll(mac))
-        _set_port_ip(p, i['ip'], i['mask'], i['gw'])
+        # The WLC proxies client DHCP (on by default) to the interface's primary DHCP server;
+        # with 0.0.0.0 it drops the requests and clients fall back to APIPA.
+        _set_port_ip(p, i['ip'], i['mask'], i['gw'], c.get('dhcp_server', '0.0.0.0'))
         _sub(p, 'NAME', i['name'])
         _sub(p, 'VLAN_NUMBER', str(i['vlan']))
         _sub(p, 'PHYSICAL_PORT_NUMBER', '1')
