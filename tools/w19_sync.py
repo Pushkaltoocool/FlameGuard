@@ -710,6 +710,15 @@ def apply_config(dev, cfg, pt=None):
                                   'operator': 'and', 'type': 'logicalGroup'},
                     'enabled': True, 'lastError': '', 'name': r['name']}
             ET.SubElement(ET.SubElement(rs, 'IOE_RULE'), 'JSON').text = json.dumps(rule, separators=(', ', ' : '))
+    elif e.find('REGISTRATION_SEVER') is not None:
+        # Servers cloned from the IoT server template keep "IoT service: On", which makes
+        # their HTTP service show the IoT Registration Server login instead of the web pages.
+        e.find('REGISTRATION_SEVER').text = 'false'
+        um = e.find('IOE_USER_MANAGER')
+        if um is not None:
+            for x in list(um):
+                um.remove(x)
+            ET.SubElement(um, 'USERS')
     if cfg.get('script_patch'):
         for t in e.iter('TEXT'):
             if t.text:
